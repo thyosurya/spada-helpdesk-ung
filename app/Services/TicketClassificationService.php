@@ -113,7 +113,7 @@ class TicketClassificationService
 
         if (! empty($urgentHits)) {
             $priority = Ticket::PRIORITY_URGENT;
-            $priorityReason = 'Terdeteksi kata kunci kendala mendesak (KF-07/KN-01): '.implode(', ', array_slice($urgentHits, 0, 4));
+            $priorityReason = 'Terdeteksi kata kunci kendala mendesak: '.implode(', ', array_slice($urgentHits, 0, 4));
         } elseif (! empty($highHits) || $priority === Ticket::PRIORITY_HIGH) {
             $priority = Ticket::PRIORITY_HIGH;
             $priorityReason = ! empty($highHits)

@@ -92,7 +92,6 @@ export default function SpadaWidgetDrawer({
   setActiveTab,
   locale,
   user,
-  spadaPageUrl,
   spadaCourseName,
   messages,
   onSendChatMessage,
@@ -143,31 +142,64 @@ export default function SpadaWidgetDrawer({
     "notifications",
   ];
 
+  const translateStatus = (status: string) => {
+    if (locale === "en") return status;
+    switch (status) {
+      case "Submitted":
+        return "Diajukan";
+      case "In Review":
+        return "Ditinjau";
+      case "In Progress":
+        return "Diproses";
+      case "Resolved":
+        return "Selesai";
+      case "Closed":
+        return "Ditutup";
+      default:
+        return status;
+    }
+  };
+
+  const translatePriority = (priority: string) => {
+    if (locale === "en") return priority;
+    switch (priority) {
+      case "urgent":
+        return "Mendesak";
+      case "high":
+        return "Tinggi";
+      case "medium":
+        return "Sedang";
+      case "low":
+        return "Rendah";
+      default:
+        return priority;
+    }
+  };
+
   return (
     <aside
-      aria-label="SPADA Embedded Helpdesk Widget"
+      aria-label="Asisten Bantuan SPADA UNG"
       className="fixed bottom-20 right-5 z-50 w-[94vw] sm:w-[436px] max-h-[82vh] bg-white rounded-[20px] border border-[#E6DFD5] shadow-[0_24px_60px_rgba(26,16,8,0.16)] flex flex-col overflow-hidden font-instrument"
     >
-      {/* Top Drag Handle Bar & Step Dots (Camp-Us Modal Pattern) */}
+      {/* Top Header Bar */}
       <div className="pt-3 pb-1 flex flex-col items-center bg-[#FAF7F2] border-b border-[#F0EAE1]">
         <div className="w-9 h-1 rounded-full bg-[#DED6C8] mb-2.5" />
         <div className="w-full px-5 pb-3 flex items-start justify-between gap-3">
           <div>
             <div className="flex items-center gap-2 mb-1">
-              {/* Pill indicator with 6px sage dot */}
               <span className="inline-flex items-center gap-1.5 bg-[#EDE3D6] rounded-full px-2.5 py-0.5 text-[10px] font-semibold tracking-wider uppercase text-[#1A1008]">
                 <span className="w-1.5 h-1.5 rounded-full bg-[#5E7D5E]" />
-                KF-01 • EMBEDDED
+                {locale === "en" ? "24/7 ONLINE" : "AKTIF 24 JAM"}
               </span>
-              <span className="text-[11px] text-[#8C6C16] font-mono-code truncate max-w-[180px]">
-                {spadaPageUrl}
+              <span className="text-[11px] text-[#8C6C16] font-medium truncate max-w-[190px]">
+                SPADA UNG
               </span>
             </div>
             <h3 className="font-cormorant text-[22px] font-semibold leading-tight text-[#1A1008]">
               {t.widgetHeaderTitle}
             </h3>
             <p className="text-[11px] text-[#6B6358] mt-0.5 truncate max-w-[310px]">
-              {user ? `${user.name} (${user.identity_number})` : "SPADA SSO"} •{" "}
+              {user ? `${user.name} (${user.identity_number})` : "SPADA UNG"} •{" "}
               {spadaCourseName}
             </p>
           </div>
@@ -175,7 +207,7 @@ export default function SpadaWidgetDrawer({
           <button
             type="button"
             onClick={onClose}
-            aria-label="Close widget"
+            aria-label="Tutup jendela bantuan"
             className="w-8 h-8 rounded-[9px] border-[1.5px] border-[#E6DFD5] bg-white hover:border-[#1A1008] flex items-center justify-center text-[#6B6358] hover:text-[#1A1008] transition shrink-0"
           >
             <svg
@@ -194,16 +226,19 @@ export default function SpadaWidgetDrawer({
           </button>
         </div>
 
-        {/* Camp-Us Pill Tab Navigation */}
+        {/* Pill Tab Navigation */}
         <div className="w-full px-4 pb-2.5 grid grid-cols-4 gap-1.5">
           {(
             [
-              { id: "chat", label: "AI Chat" },
+              {
+                id: "chat",
+                label: locale === "en" ? "Assistant" : "Asisten",
+              },
               { id: "create", label: locale === "en" ? "Report" : "Lapor" },
               { id: "track", label: "Status" },
               {
                 id: "notifications",
-                label: locale === "en" ? "Alerts" : "Notif",
+                label: locale === "en" ? "Inbox" : "Notifikasi",
               },
             ] as const
           ).map((item) => {
@@ -236,7 +271,7 @@ export default function SpadaWidgetDrawer({
           })}
         </div>
 
-        {/* Animated Step Indicator Pills */}
+        {/* Step Indicator Pills */}
         <div className="flex items-center gap-1.5 pb-1">
           {tabOrder.map((stepId) => {
             const active = activeTab === stepId;
@@ -253,7 +288,7 @@ export default function SpadaWidgetDrawer({
         </div>
       </div>
 
-      {/* TAB 1: AI CHATBOT & FAQ (KF-05, KF-06, KN-03) */}
+      {/* TAB 1: VIRTUAL ASSISTANT */}
       {activeTab === "chat" && (
         <div className="flex-1 flex flex-col overflow-hidden bg-white">
           {/* Quick FAQ Chips */}
@@ -275,7 +310,7 @@ export default function SpadaWidgetDrawer({
             {messages.length === 0 ? (
               <div className="py-8 text-center text-[#6B6358]">
                 {locale === "en"
-                  ? "Select a common SPADA topic above or describe your issue below."
+                  ? "Select a topic above or type your question about SPADA below."
                   : "Pilih salah satu topik kendala di atas atau tuliskan pertanyaan Anda di bawah."}
               </div>
             ) : (
@@ -290,11 +325,6 @@ export default function SpadaWidgetDrawer({
                   );
                 }
 
-                const confScore =
-                  m.confidence_score !== undefined &&
-                  m.confidence_score !== null
-                    ? (m.confidence_score * 100).toFixed(0)
-                    : null;
                 const steps = m.metadata?.steps || [];
 
                 return (
@@ -302,13 +332,10 @@ export default function SpadaWidgetDrawer({
                     <div className="max-w-[92%] rounded-[14px] rounded-tl-[4px] bg-[#FAF7F2] border border-[#E6DFD5] p-3.5 text-[#1A1008] space-y-2.5">
                       <div className="flex items-center justify-between gap-2 pb-1.5 border-b border-[#EAE3D9]">
                         <span className="kicker-label">
-                          SPADA AI Assistant [KF-05]
+                          {locale === "en"
+                            ? "SPADA Virtual Assistant"
+                            : "Asisten Virtual SPADA"}
                         </span>
-                        {confScore !== null && (
-                          <span className="font-mono-code text-[10px] px-2 py-0.5 rounded-[6px] bg-[#EDE3D6] text-[#5B5346] font-semibold">
-                            Confidence {confScore}%
-                          </span>
-                        )}
                       </div>
 
                       <p className="leading-relaxed text-[#1A1008]">
@@ -319,8 +346,8 @@ export default function SpadaWidgetDrawer({
                         <div className="bg-white rounded-[12px] border border-[#E6DFD5] p-3 space-y-1.5">
                           <div className="text-[10px] font-bold uppercase tracking-wider text-[#6B6358]">
                             {locale === "en"
-                              ? "Verified Resolution Steps:"
-                              : "Tahapan Solusi Mandiri:"}
+                              ? "Recommended Steps:"
+                              : "Langkah Penyelesaian:"}
                           </div>
                           <ol className="list-decimal pl-4 space-y-1 text-[11px] text-[#2F2A24] leading-relaxed">
                             {steps.map((step, idx) => (
@@ -334,15 +361,17 @@ export default function SpadaWidgetDrawer({
                         <div className="p-2.5 rounded-[12px] bg-[#FFFBF0] border border-[#F5E8C0] flex items-center justify-between gap-2">
                           <span className="text-[11px] text-[#7A6020] font-medium">
                             {locale === "en"
-                              ? "Low confidence (KN-03). Handover to human officer recommended."
-                              : "Keyakinan di bawah ambang (KN-03). Disarankan beralih ke petugas."}
+                              ? "Need direct assistance from our support team?"
+                              : "Butuh penanganan langsung dari petugas Helpdesk?"}
                           </span>
                           <button
                             type="button"
                             onClick={onHandoverToOfficer}
                             className="shrink-0 px-2.5 py-1.5 rounded-[8px] bg-[#1A1008] text-[#F5EFE7] text-[10px] font-semibold hover:bg-[#8C6C16] transition"
                           >
-                            KF-06 Handover
+                            {locale === "en"
+                              ? "Forward to Officer"
+                              : "Teruskan ke Petugas"}
                           </button>
                         </div>
                       )}
@@ -383,7 +412,7 @@ export default function SpadaWidgetDrawer({
             )}
           </div>
 
-          {/* Warm Callout Bar for Handover (Camp-Us #FFFBF0 style + KF-06) */}
+          {/* Warm Callout Bar for Handover */}
           <div className="mx-4 mb-2 px-3 py-2 rounded-[12px] bg-[#FFFBF0] border border-[#F5E8C0] flex items-center justify-between gap-2">
             <span className="text-[11px] text-[#7A6020] font-medium">
               {t.handoverBannerText}
@@ -424,17 +453,16 @@ export default function SpadaWidgetDrawer({
         </div>
       )}
 
-      {/* TAB 2: CREATE TICKET IN WIDGET (KF-07 & KN-01) */}
+      {/* TAB 2: CREATE TICKET IN WIDGET */}
       {activeTab === "create" && (
         <form
           onSubmit={handleCreateSubmit}
           className="p-4 space-y-3.5 overflow-y-auto max-h-[410px] text-xs bg-white"
         >
           <div className="p-3 rounded-[12px] bg-[#FFFBF0] border border-[#F5E8C0] text-[11px] text-[#7A6020]">
-            <strong className="font-semibold">[IPO KF-07 & KN-01]</strong>{" "}
             {locale === "en"
-              ? "Category & priority are assigned automatically. Urgent issues target < 15m response."
-              : "Kategori & prioritas ditentukan otomatis. Kendala mendesak ditargetkan respon < 15 menit."}
+              ? "Your report will be automatically categorized and prioritized. Urgent issues during exams receive priority handling (< 15 minutes)."
+              : "Laporan Anda akan dikelompokkan dan diprioritaskan secara otomatis. Kendala mendesak saat ujian ditangani dengan target respon < 15 menit."}
           </div>
 
           <div>
@@ -483,14 +511,14 @@ export default function SpadaWidgetDrawer({
         </form>
       )}
 
-      {/* TAB 3: TRACK TICKET STATUS (KF-03) */}
+      {/* TAB 3: TRACK TICKET STATUS */}
       {activeTab === "track" && (
         <div className="p-4 space-y-2.5 overflow-y-auto max-h-[410px] text-xs bg-white">
           {recentTickets.length === 0 ? (
             <div className="py-8 text-center text-[#6B6358]">
               {locale === "en"
-                ? "No tickets submitted yet."
-                : "Belum ada tiket laporan."}
+                ? "No support reports submitted yet."
+                : "Belum ada laporan yang diajukan."}
             </div>
           ) : (
             recentTickets.map((tk) => (
@@ -504,15 +532,22 @@ export default function SpadaWidgetDrawer({
                     {tk.ticket_number}
                   </span>
                   <span className="text-[10px] font-semibold px-2.5 py-0.5 rounded-full bg-[#EDE3D6] text-[#1A1008]">
-                    {tk.status}
+                    {translateStatus(tk.status)}
                   </span>
                 </div>
                 <div className="font-semibold text-[#1A1008]">{tk.subject}</div>
                 <div className="flex items-center justify-between text-[11px] text-[#6B6358]">
                   <span className="uppercase font-mono-code">
-                    Priority: {tk.priority}
+                    {locale === "en" ? "Priority" : "Prioritas"}:{" "}
+                    {translatePriority(tk.priority)}
                   </span>
-                  <span className="font-mono-code">Tier {tk.support_tier}</span>
+                  <span className="font-mono-code">
+                    {tk.support_tier === "L2"
+                      ? locale === "en"
+                        ? "Technical Team"
+                        : "Tim Teknis"
+                      : "Helpdesk"}
+                  </span>
                 </div>
               </div>
             ))
@@ -520,11 +555,13 @@ export default function SpadaWidgetDrawer({
         </div>
       )}
 
-      {/* TAB 4: NOTIFICATIONS (KF-04) */}
+      {/* TAB 4: NOTIFICATIONS */}
       {activeTab === "notifications" && (
         <div className="p-4 space-y-2.5 overflow-y-auto max-h-[410px] text-xs bg-white">
           <div className="flex items-center justify-between pb-2 border-b border-[#F0EAE1]">
-            <span className="kicker-label">Status Notifications [KF-04]</span>
+            <span className="kicker-label">
+              {locale === "en" ? "Recent Updates" : "Pemberitahuan Terbaru"}
+            </span>
             <button
               type="button"
               onClick={onMarkAllNotificationsRead}
@@ -538,7 +575,7 @@ export default function SpadaWidgetDrawer({
             <div className="py-8 text-center text-[#6B6358]">
               {locale === "en"
                 ? "No notifications yet."
-                : "Belum ada notifikasi."}
+                : "Belum ada pemberitahuan."}
             </div>
           ) : (
             notifications.map((n) => (

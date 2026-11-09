@@ -1,44 +1,37 @@
-# Sistem Layanan Bantuan Terpadu dan Asisten Cerdas (AI Chatbot & Ticketing Helpdesk) SPADA UNG
+# Pusat Bantuan & Layanan Terpadu SPADA — Universitas Negeri Gorontalo
 
-Implementasi *Full-Stack* (**Laravel 12 REST API + Next.js App Router**) berdasarkan dokumen **Laporan Hasil Elisitasi Kebutuhan Perangkat Lunak** (*Mata Kuliah Implementasi dan Pengujian Perangkat Lunak / IPPL — Universitas Negeri Gorontalo*).
+Aplikasi web *Full-Stack* (**Laravel 12 REST API + Next.js App Router**) untuk layanan bantuan terpadu, manajemen tiket kendala pembelajaran daring, dan Asisten Virtual 24 jam pada ekosistem **SPADA Universitas Negeri Gorontalo**.
 
----
-
-## 1. Ketertelusuran Kebutuhan (*Requirements Traceability*)
-
-### Kebutuhan Fungsional yang Diterima (`KF`)
-| Kode | Nama Kebutuhan | Prioritas | Implementasi Utama |
-| :--- | :--- | :--- | :--- |
-| **KF-01** | Widget Bantuan di dalam Halaman SPADA | Tinggi | `WidgetController`, `SpadaWidgetDrawer.tsx` |
-| **KF-03** | Pelacakan Status Laporan & Riwayat Penanganan | Tinggi | `TicketController`, `TicketStatusHistory` |
-| **KF-04** | Notifikasi Saat Status Laporan Berubah | Tinggi | `TicketNotificationService`, `NotificationController` |
-| **KF-05** | Asisten Penjawab Otomatis (AI Chatbot) untuk Pertanyaan Umum | Tinggi | `ChatbotService`, `ChatbotController`, `FaqController` |
-| **KF-06** | Pengalihan Percakapan dari Chatbot ke Petugas Manusia | Tinggi | `ChatbotService::escalateToTicket`, `ChatbotController::handoverToOfficer` |
-| **KF-07** | Pengelompokan Otomatis Kategori dan Tingkat Kepentingan Laporan | Sedang | `TicketClassificationService` |
-
-### Kebutuhan Non-Fungsional yang Diterima (`KN`)
-| Kode | Nama Kebutuhan | Parameter Target | Implementasi Utama |
-| :--- | :--- | :--- | :--- |
-| **KN-01** | Kecepatan Tanggap untuk Kendala Mendesak | Respon pertama `< 15 menit` (maks `1 jam`) | `TicketClassificationService`, SLA Deadline Tracker |
-| **KN-03** | Kecepatan Balasan Asisten Otomatis | Waktu respon `3–5 detik` (`<= 5000 ms`) | `ChatbotService` (`response_time_ms` telemetry) |
-| **KN-04** | Jam Operasional & Ketersediaan Layanan Mandiri 24 Jam | Jam kerja `08.00–16.00 WITA` + Chatbot 24/7 | `OperationalHoursService` |
-| **KN-05** | Perlindungan Privasi dan Kerahasiaan Data Pelapor | RBAC 5 Peran + Anonimisasi laporan analitik | `EnsureRolePermissionMiddleware`, `Ticket::anonymizeIdentifier` |
-| **KN-06** | Kemudahan Penggunaan & Dukungan Bahasa | Bahasa Indonesia (`id`) & Bahasa Inggris (`en`) | `SetLocaleMiddleware`, Bilingual UI & FAQ |
-| **KN-07** | Kemudahan Pemeliharaan dan Pengembangan ke Depan | Arsitektur modular berbasis Service & API | `app/Services/*`, `SystemSetting` |
+Panduan lengkap alur penggunaan tiap peran dapat dilihat pada dokumen **[PANDUAN_PENGGUNAAN.md](./PANDUAN_PENGGUNAAN.md)**.
 
 ---
 
-## 2. Matriks Hak Akses Pengguna (RBAC — Tabel 2.23)
+## 1. Fitur Utama Sistem
 
-| Akun Simulasi Demo | Identifier (NIM/NIP) | Peran Sistem | Hak Akses Utama |
-| :--- | :--- | :--- | :--- |
-| **Mahasiswa** | `531423001` | `mahasiswa` | Menggunakan AI Chatbot, membuat tiket, melacak tiket milik sendiri |
-| **Dosen** | `198504122010121002` | `dosen` | Menggunakan AI Chatbot, membuat tiket (auto-boost prioritas kuis/ujian aktif), melacak tiket sendiri |
-| **Admin Helpdesk (L1)** | `L1-SPADA-01` | `petugas_l1` | Melihat seluruh tiket, membalas & mengubah status tiket, eskalasi ke L2, kelola FAQ terbatas, analitik |
-| **Tim Teknis (L2)** | `L2-TIK-01` | `admin_l2` | Akses penuh tiket & eskalasi L2, hak penuh FAQ & kategori, konfigurasi SLA/sistem, analitik |
-| **Pimpinan Unit** | `PIMPINAN-UPA-01` | `pimpinan` | Akses khusus Dashboard Analitik & Kepatuhan SLA dengan identitas pelapor disamarkan (`KN-05`) |
+- **Autentikasi Berbasis Peran (*Role-Based Access Control*)**: Pemisahan antarmuka kerja secara otomatis untuk **Mahasiswa**, **Dosen Pengampu**, **Admin Helpdesk**, **Tim Teknis & Server**, serta **Pimpinan Unit**.
+- **Pusat Panduan Mandiri (FAQ) & Asisten Virtual 24 Jam**: Pencarian solusi mandiri langkah demi langkah dan percakapan interaktif yang dapat diteruskan langsung ke petugas Helpdesk dalam satu klik.
+- **Pengelompokan & Prioritas Laporan Otomatis**: Deteksi kategori layanan, tingkat prioritas (*Mendesak / Tinggi / Sedang / Rendah*), dan target waktu tanggap pertama (`< 15 menit` untuk kendala ujian/mendesak) secara *real-time*.
+- **Pelacakan Status & Pemberitahuan**: Pemantauan tahapan penanganan tiket (*Diajukan → Ditinjau → Diproses → Selesai → Ditutup*), ruang diskusi terenkripsi dengan petugas, serta notifikasi perubahan status.
+- **Dashboard Eksekutif dengan Perlindungan Privasi**: Statistik kinerja layanan, kepatuhan waktu tanggap, dan rekapitulasi laporan dengan penyamaran identitas pelapor otomatis bagi pimpinan unit.
+- **Dukungan Dwibahasa**: Tersedia dalam Bahasa Indonesia (`ID`) dan Bahasa Inggris (`EN`).
 
-*(Kata sandi seluruh akun demo: `password123`)*
+---
+
+## 2. Daftar Akun Login untuk Uji Coba Tiap Peran
+
+Buka aplikasi pada **`http://localhost:3000`** dan masuk menggunakan salah satu akun berikut (Kata Sandi seluruh akun: **`password123`**):
+
+| Peran Pengguna | Nama Pengguna | NIM / NIP / ID Login | Email Alternatif Login | Kata Sandi |
+| :--- | :--- | :--- | :--- | :--- |
+| **Mahasiswa** | Said Katili | `531424094` | `said.katili@mahasiswa.ung.ac.id` | `password123` |
+| **Mahasiswa** | Nazwa Meutiah Lahabu | `531424095` | `nazwa.lahabu@mahasiswa.ung.ac.id` | `password123` |
+| **Mahasiswa** | Nurul Fadhilah Gobel | `531424097` | `nurul.gobel@mahasiswa.ung.ac.id` | `password123` |
+| **Mahasiswa** | Moh. Radithyo Surya Martuah | `531424113` | `radithyo.martuah@mahasiswa.ung.ac.id` | `password123` |
+| **Mahasiswa** | Muhammad Yusuf DJ Hasiru | `531424114` | `yusuf.hasiru@mahasiswa.ung.ac.id` | `password123` |
+| **Dosen Pengampu** | Rahmat Taufik R.L Bau, M.Kom. | `198805122015041001` | `rahmat.bau@ung.ac.id` | `password123` |
+| **Admin Helpdesk** | Rizky Pratama | `L1-SPADA-01` | `helpdesk.l1@spada.ung.ac.id` | `password123` |
+| **Tim Teknis & Server** | Hendra Wijaya | `L2-SPADA-01` | `admin.l2@spada.ung.ac.id` | `password123` |
+| **Pimpinan Unit** | Dr. Pengelola SPADA UNG | `PMP-SPADA-01` | `pimpinan@spada.ung.ac.id` | `password123` |
 
 ---
 
@@ -59,12 +52,4 @@ cd frontend
 npm install
 npm run dev
 ```
-Buka **`http://localhost:3000`** di peramban.
-
----
-
-## 4. Pengujian Otomatis (*Black-Box Testing*)
-Seluruh spesifikasi `KF` dan `KN` diuji menggunakan *Feature Test* otomatis pada `tests/Feature/SpadaHelpdeskBlackBoxTest.php`:
-```bash
-php artisan test
-```
+Akses aplikasi melalui peramban di **`http://localhost:3000`**.

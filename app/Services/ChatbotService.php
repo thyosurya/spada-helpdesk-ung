@@ -83,10 +83,9 @@ class ChatbotService
                 $botReplyText = $baseAnswer;
             }
         } else {
-            // KN-03 & KF-06: Jangan mengarang jawaban jika di bawah ambang keyakinan!
             $botReplyText = $locale === 'en'
-                ? 'I am not sufficiently confident to provide an exact solution for your specific issue (Confidence: '.round($confidence * 100).'%). To avoid inaccurate instructions (KN-03), I recommend switching to a Human Helpdesk Officer so your report can be handled directly.'
-                : 'Maaf, saya belum memiliki tingkat keyakinan yang cukup untuk menjawab kendala spesifik tersebut secara akurat (Tingkat Keyakinan: '.round($confidence * 100).'%). Demi menjaga keakuratan solusi (KN-03), silakan klik tombol "Beralih ke Petugas" agar laporan Anda ditangani langsung oleh Petugas Helpdesk SPADA.';
+                ? 'I am not sufficiently confident to provide an exact solution for your specific issue. To avoid inaccurate instructions, I recommend switching to a Human Helpdesk Officer so your report can be handled directly.'
+                : 'Maaf, saya belum memiliki informasi yang cukup spesifik untuk menjawab kendala tersebut secara akurat. Silakan gunakan tombol "Hubungi Petugas" di bawah agar laporan Anda segera ditangani langsung oleh Petugas Helpdesk SPADA.';
             $steps = [];
             $source = 'low_confidence_fallback';
         }
@@ -157,7 +156,7 @@ class ChatbotService
 
         $compiledDescription = trim(
             ($additionalDescription ? $additionalDescription."\n\n" : '')
-            ."--- Ringkasan Riwayat Percakapan Chatbot (KF-06) ---\n- "
+            ."--- Ringkasan Riwayat Percakapan Asisten Virtual ---\n- "
             .($userMessages ?: $subject)
         );
 
@@ -180,7 +179,7 @@ class ChatbotService
             'description_encrypted' => $compiledDescription,
             'spada_course_context' => $session->spada_course_name ?: $session->spada_page_context,
             'priority' => $classification['priority'],
-            'priority_reason' => $classification['priority_reason'].' (Eskalasi Chatbot KF-06)',
+            'priority_reason' => $classification['priority_reason'].' (Eskalasi Asisten Virtual)',
             'auto_classified' => $classification['auto_classified'],
             'classification_confidence' => $classification['classification_confidence'],
             'matched_keywords' => $classification['matched_keywords'],
@@ -202,7 +201,7 @@ class ChatbotService
             $user,
             null,
             Ticket::STATUS_SUBMITTED,
-            'Tiket dibuat otomatis melalui alih percakapan AI Chatbot ke petugas manusia (KF-06).',
+            'Tiket dibuat otomatis melalui pengalihan percakapan Asisten Virtual ke petugas Helpdesk.',
             'ticket_created'
         );
 
