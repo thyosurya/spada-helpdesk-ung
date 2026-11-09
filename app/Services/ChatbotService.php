@@ -295,36 +295,85 @@ class ChatbotService
     }
 
     /**
-     * Opsional: Integrasi Gemini API apabila GEMINI_API_KEY diatur di .env.
-     * Tetap berpedoman pada fakta FAQ resmi agar sesuai dengan KN-03 (akurasi).
+     * Opsional: Integrasi LLM Eksternal (Google Gemini API atau Groq API) apabila API Key diatur di .env.
+     * Tetap berpedoman pada fakta FAQ resmi agar solusi akurat dan tidak mengarang (hallucination-free).
      */
     private function maybeEnhanceWithGemini(string $userQuestion, string $verifiedAnswer, array $steps, string $locale): ?string
     {
-        $apiKey = env('GEMINI_API_KEY');
-        if (empty($apiKey)) {
+        $geminiKey = env('GEMINI_API_KEY');
+        $groqKey = env('GROQ_API_KEY');
+
+        if (empty($geminiKey) && empty($groqKey)) {
             return null;
         }
 
-        try {
-            $stepsText = implode("\n", array_map(fn ($s, $i) => ($i + 1).". {$s}", $steps, array_keys($steps)));
-            $prompt = $locale === 'en'
-                ? "You are the official SPADA UNG Helpdesk AI Assistant. Answer the student's question strictly using ONLY the verified FAQ fact below. Do not invent facts.\n\nStudent Question: {$userQuestion}\nVerified Answer: {$verifiedAnswer}\nSteps:\n{$stepsText}"
-                : "Anda adalah Asisten Cerdas Resmi Helpdesk SPADA UNG. Jawab pertanyaan pengguna dengan ramah dan jelas HANYA berdasarkan fakta FAQ terverifikasi di bawah ini. Jangan mengarang fakta di luar panduan.\n\nPertanyaan: {$userQuestion}\nFakta Solusi: {$verifiedAnswer}\nLangkah-langkah:\n{$stepsText}";
+        $stepsText = implode("\n", array_map(fn ($s, $i) => ($i + 1).". {$s}", $steps, array_keys($steps)));
+        $prompt = $locale === 'en'
+            ? "You are the official SPADA UNG Helpdesk Virtual Assistant. Answer the user's question concisely and politely in 2-3 sentences using ONLY the verified FAQ fact below. Do not invent facts.\n\nUser Question: {$userQuestion}\nVerified Fact: {$verifiedAnswer}\nSteps:\n{$stepsText}"
+            : "Anda adalah Asisten Virtual Resmi Helpdesk SPADA Universitas Negeri Gorontalo. Jawab pertanyaan pengguna dengan ramah, ringkas (2-3 kalimat), dan jelas HANYA berdasarkan fakta panduan terverifikasi di bawah ini. Jangan mengarang informasi di luar panduan.\n\nPertanyaan Pengguna: {$userQuestion}\nFakta Panduan: {$verifiedAnswer}\nLangkah Penyelesaian:\n{$stepsText}";
 
-            $response = Http::timeout(5)->post(
-                "https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key={$apiKey}",
-                [
-                    'contents' => [
-                        ['parts' => [['text' => $prompt]]],
-                    ],
-                ]
-            );
+        // 1. Prioritas Pertama: Google Gemini API
+        if (! empty($geminiKey)) {
+            $model = env('GEMINI_MODEL', 'gemini-3-flash-preview');
+            $endpoints = [
+                "https://generativelanguage.googleapis.com/v1beta/models/{$model}:generateContent?key={$geminiKey}",
+                "https://generativelanguage.googleapis.com/v1beta/models/gemini-3.1-flash-lite-preview:generateContent?key={$geminiKey}",
+            ];
 
-            if ($response->successful()) {
-                return $response->json('candidates.0.content.parts.0.text');
+            foreach ($endpoints as $endpointUrl) {
+                try {
+                    $http = app()->environment('local', 'testing')
+                        ? Http::withoutVerifying()->timeout(8)
+                        : Http::timeout(8);
+
+                    $response = $http->post(
+                        $endpointUrl,
+                        [
+                            'contents' => [
+                                [
+                                    'role' => 'user',
+                                    'parts' => [['text' => $prompt]],
+                                ],
+                            ],
+                        ]
+                    );
+
+                    if ($response->successful()) {
+                        $text = $response->json('candidates.0.content.parts.0.text');
+                        if (! empty($text)) {
+                            return trim($text);
+                        }
+                    }
+                } catch (\Throwable) {
+                    // Coba endpoint berikutnya
+                }
             }
-        } catch (\Throwable) {
-            // Fallback ke jawaban FAQ terverifikasi jika koneksi eksternal gagal
+        }
+
+        // 2. Alternatif Kedua: Groq Cloud API (Llama 3.3 70B)
+        if (! empty($groqKey)) {
+            try {
+                $groqModel = env('GROQ_MODEL', 'llama-3.3-70b-versatile');
+                $response = Http::timeout(4)
+                    ->withToken($groqKey)
+                    ->post('https://api.groq.com/openai/v1/chat/completions', [
+                        'model' => $groqModel,
+                        'messages' => [
+                            ['role' => 'user', 'content' => $prompt],
+                        ],
+                        'temperature' => 0.2,
+                        'max_tokens' => 280,
+                    ]);
+
+                if ($response->successful()) {
+                    $text = $response->json('choices.0.message.content');
+                    if (! empty($text)) {
+                        return trim($text);
+                    }
+                }
+            } catch (\Throwable) {
+                // Fallback ke jawaban FAQ terverifikasi jika koneksi eksternal gagal
+            }
         }
 
         return null;
