@@ -1,0 +1,75 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<mxfile host="app.diagrams.net" modified="2026-11-09T15:10:00.000Z" agent="SPADA-UNG-UML-Generator" version="24.7.17" type="device">
+<diagram id="uml-component-deployment" name="6. Component &amp; Deployment Diagram">
+  <mxGraphModel dx="1450" dy="900" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1600" pageHeight="950" math="0" shadow="0">
+    <root>
+      <mxCell id="0" />
+      <mxCell id="1" parent="0" />
+
+      <!-- Node 1: Client Browser -->
+      <mxCell id="node_client" value="&lt;&lt;device&gt;&gt;&#xa;Peramban Pengguna (Desktop / Mobile Browser)" style="verticalAlign=top;align=left;spacingLeft=10;spacingTop=8;fontStyle=1;fontSize=13;fillColor=#FAF7F2;strokeColor=#1A1008;strokeWidth=2;" vertex="1" parent="1">
+        <mxGeometry x="60" y="60" width="380" height="360" as="geometry" />
+      </mxCell>
+      <mxCell id="cmp_login" value="&lt;&lt;component&gt;&gt;&#xa;Modul Autentikasi &amp; SSO Portal" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#1A1008;" vertex="1" parent="1">
+        <mxGeometry x="100" y="120" width="300" height="60" as="geometry" />
+      </mxCell>
+      <mxCell id="cmp_widget" value="&lt;&lt;component&gt;&gt;&#xa;SpadaWidgetDrawer (Floating Widget KF-01)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFBF0;strokeColor=#8C6C16;fontStyle=1;" vertex="1" parent="1">
+        <mxGeometry x="100" y="205" width="300" height="60" as="geometry" />
+      </mxCell>
+      <mxCell id="cmp_console" value="&lt;&lt;component&gt;&gt;&#xa;Workspace Role (Civitas / Konsol L1-L2 / Eksekutif)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#1A1008;" vertex="1" parent="1">
+        <mxGeometry x="100" y="290" width="300" height="60" as="geometry" />
+      </mxCell>
+
+      <!-- Node 2: Next.js Frontend Server -->
+      <mxCell id="node_next" value="&lt;&lt;executionEnvironment&gt;&gt;&#xa;Node.js / Next.js 16 App Router Server (Port 3000)" style="verticalAlign=top;align=left;spacingLeft=10;spacingTop=8;fontStyle=1;fontSize=13;fillColor=#EDE3D6;strokeColor=#1A1008;strokeWidth=2;" vertex="1" parent="1">
+        <mxGeometry x="60" y="510" width="380" height="260" as="geometry" />
+      </mxCell>
+      <mxCell id="cmp_proxy" value="&lt;&lt;component&gt;&gt;&#xa;Next.js API Rewrite Proxy (/api/:path*)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#1A1008;fontStyle=1;" vertex="1" parent="1">
+        <mxGeometry x="100" y="580" width="300" height="65" as="geometry" />
+      </mxCell>
+      <mxCell id="cmp_i18n" value="&lt;&lt;component&gt;&gt;&#xa;Bilingual Dictionary Engine (ID / EN - KN-06)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#1A1008;" vertex="1" parent="1">
+        <mxGeometry x="100" y="670" width="300" height="65" as="geometry" />
+      </mxCell>
+
+      <!-- Node 3: Laravel 12 Backend API Server -->
+      <mxCell id="node_laravel" value="&lt;&lt;executionEnvironment&gt;&gt;&#xa;PHP 8.4 / Laravel 12 REST API Server (Port 8000)" style="verticalAlign=top;align=left;spacingLeft=10;spacingTop=8;fontStyle=1;fontSize=13;fillColor=#FAF7F2;strokeColor=#1A1008;strokeWidth=2;" vertex="1" parent="1">
+        <mxGeometry x="550" y="60" width="540" height="710" as="geometry" />
+      </mxCell>
+      <mxCell id="cmp_mw" value="&lt;&lt;component&gt;&gt;&#xa;Sanctum Auth + EnsureRolePermissionMiddleware (RBAC 5 Peran)&#xa;+ SetLocaleMiddleware (ID/EN)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#EDE3D6;strokeColor=#1A1008;fontStyle=1;" vertex="1" parent="1">
+        <mxGeometry x="590" y="125" width="460" height="70" as="geometry" />
+      </mxCell>
+      <mxCell id="cmp_controllers" value="&lt;&lt;component&gt;&gt;&#xa;REST API Controllers&#xa;(Auth, Widget, Chatbot, Ticket, Faq, Notification, AnalyticsAndConfig)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#1A1008;" vertex="1" parent="1">
+        <mxGeometry x="590" y="230" width="460" height="75" as="geometry" />
+      </mxCell>
+      <mxCell id="cmp_svc_chat" value="&lt;&lt;component&gt;&gt;&#xa;ChatbotService (Hybrid FAQ Scoring + RAG Grounding + Handover)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFBF0;strokeColor=#8C6C16;fontStyle=1;" vertex="1" parent="1">
+        <mxGeometry x="590" y="340" width="460" height="70" as="geometry" />
+      </mxCell>
+      <mxCell id="cmp_svc_class" value="&lt;&lt;component&gt;&gt;&#xa;TicketClassificationService (Auto Category, Priority &amp; SLA &lt; 15m)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFBF0;strokeColor=#8C6C16;fontStyle=1;" vertex="1" parent="1">
+        <mxGeometry x="590" y="440" width="460" height="70" as="geometry" />
+      </mxCell>
+      <mxCell id="cmp_svc_notif" value="&lt;&lt;component&gt;&gt;&#xa;TicketNotificationService &amp; OperationalHoursService (24/7 WITA)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#1A1008;" vertex="1" parent="1">
+        <mxGeometry x="590" y="540" width="460" height="70" as="geometry" />
+      </mxCell>
+      <mxCell id="cmp_privacy" value="&lt;&lt;component&gt;&gt;&#xa;Eloquent AES-256 Field Encryption &amp; Anonymizer Engine (KN-05)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#EDE3D6;strokeColor=#1A1008;fontStyle=1;" vertex="1" parent="1">
+        <mxGeometry x="590" y="640" width="460" height="70" as="geometry" />
+      </mxCell>
+
+      <!-- Node 4: Database & External AI Cloud -->
+      <mxCell id="node_db" value="&lt;&lt;database&gt;&gt;&#xa;SQLite Relational Database&#xa;(database/database.sqlite)" style="shape=cylinder3;whiteSpace=wrap;html=1;boundedLbl=1;backgroundOutline=1;size=15;fillColor=#EDE3D6;strokeColor=#1A1008;fontStyle=1;fontSize=13;" vertex="1" parent="1">
+        <mxGeometry x="1220" y="480" width="280" height="240" as="geometry" />
+      </mxCell>
+      <mxCell id="node_ai" value="&lt;&lt;cloud&gt;&gt;&#xa;Google Generative Language API&#xa;(Gemini 3 Flash / RAG LLM)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFBF0;strokeColor=#5E7D5E;strokeWidth=2;fontStyle=1;fontSize=13;" vertex="1" parent="1">
+        <mxGeometry x="1220" y="150" width="280" height="180" as="geometry" />
+      </mxCell>
+
+      <!-- Connections -->
+      <mxCell id="ce1" value="HTTP / React CSR" style="edgeStyle=orthogonalEdgeStyle;html=1;strokeColor=#1A1008;strokeWidth=1.5;" edge="1" parent="1" source="node_client" target="node_next"><mxGeometry relative="1" as="geometry" /></mxCell>
+      <mxCell id="ce2" value="REST JSON (/api/* + Bearer Token)" style="edgeStyle=orthogonalEdgeStyle;html=1;strokeColor=#1A1008;strokeWidth=1.5;fontStyle=1;" edge="1" parent="1" source="cmp_proxy" target="cmp_mw"><mxGeometry relative="1" as="geometry" /></mxCell>
+      <mxCell id="ce3" style="edgeStyle=orthogonalEdgeStyle;html=1;strokeColor=#1A1008;" edge="1" parent="1" source="cmp_mw" target="cmp_controllers"><mxGeometry relative="1" as="geometry" /></mxCell>
+      <mxCell id="ce4" style="edgeStyle=orthogonalEdgeStyle;html=1;strokeColor=#8C6C16;" edge="1" parent="1" source="cmp_controllers" target="cmp_svc_chat"><mxGeometry relative="1" as="geometry" /></mxCell>
+      <mxCell id="ce5" value="HTTPS POST (Prompt + Verified FAQ)" style="edgeStyle=orthogonalEdgeStyle;html=1;strokeColor=#5E7D5E;strokeWidth=1.5;fontStyle=1;" edge="1" parent="1" source="cmp_svc_chat" target="node_ai"><mxGeometry relative="1" as="geometry" /></mxCell>
+      <mxCell id="ce6" value="PDO / Encrypted Queries" style="edgeStyle=orthogonalEdgeStyle;html=1;strokeColor=#1A1008;strokeWidth=1.5;fontStyle=1;" edge="1" parent="1" source="cmp_privacy" target="node_db"><mxGeometry relative="1" as="geometry" /></mxCell>
+    </root>
+  </mxGraphModel>
+</diagram>
+</mxfile>

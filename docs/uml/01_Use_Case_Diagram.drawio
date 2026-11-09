@@ -1,0 +1,132 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<mxfile host="app.diagrams.net" modified="2026-11-09T15:10:00.000Z" agent="SPADA-UNG-UML-Generator" version="24.7.17" type="device">
+<diagram id="uml-use-case" name="1. Use Case Diagram">
+  <mxGraphModel dx="1450" dy="950" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1600" pageHeight="1100" math="0" shadow="0">
+    <root>
+      <mxCell id="0" />
+      <mxCell id="1" parent="0" />
+      
+      <!-- System Boundary -->
+      <mxCell id="sys_boundary" value="Sistem Layanan Bantuan Terpadu &amp; Asisten Cerdas (AI Chatbot &amp; Ticketing Helpdesk) SPADA UNG" style="rounded=0;whiteSpace=wrap;html=1;verticalAlign=top;fontStyle=1;fontSize=14;fillColor=#FAF7F2;strokeColor=#1A1008;strokeWidth=2;spacingTop=10;" vertex="1" parent="1">
+        <mxGeometry x="340" y="40" width="900" height="980" as="geometry" />
+      </mxCell>
+
+      <!-- Actors (Left Side) -->
+      <mxCell id="actor_mhs" value="Mahasiswa&#xa;(NIM)" style="shape=umlActor;verticalLabelPosition=bottom;verticalAlign=top;html=1;outlineConnect=0;fillColor=#1A1008;strokeColor=#1A1008;fontStyle=1;" vertex="1" parent="1">
+        <mxGeometry x="110" y="160" width="40" height="80" as="geometry" />
+      </mxCell>
+      <mxCell id="actor_dosen" value="Dosen Pengampu&#xa;(NIP/NIDN)" style="shape=umlActor;verticalLabelPosition=bottom;verticalAlign=top;html=1;outlineConnect=0;fillColor=#1A1008;strokeColor=#1A1008;fontStyle=1;" vertex="1" parent="1">
+        <mxGeometry x="110" y="380" width="40" height="80" as="geometry" />
+      </mxCell>
+      <mxCell id="actor_pimpinan" value="Pimpinan Unit&#xa;(LP3M / UPA TIK)" style="shape=umlActor;verticalLabelPosition=bottom;verticalAlign=top;html=1;outlineConnect=0;fillColor=#8C6C16;strokeColor=#8C6C16;fontStyle=1;" vertex="1" parent="1">
+        <mxGeometry x="110" y="820" width="40" height="80" as="geometry" />
+      </mxCell>
+
+      <!-- Actors (Right Side) -->
+      <mxCell id="actor_l1" value="Admin Helpdesk&#xa;(Petugas L1)" style="shape=umlActor;verticalLabelPosition=bottom;verticalAlign=top;html=1;outlineConnect=0;fillColor=#1A1008;strokeColor=#1A1008;fontStyle=1;" vertex="1" parent="1">
+        <mxGeometry x="1410" y="300" width="40" height="80" as="geometry" />
+      </mxCell>
+      <mxCell id="actor_l2" value="Tim Teknis &amp; Server&#xa;(Admin L2)" style="shape=umlActor;verticalLabelPosition=bottom;verticalAlign=top;html=1;outlineConnect=0;fillColor=#1A1008;strokeColor=#1A1008;fontStyle=1;" vertex="1" parent="1">
+        <mxGeometry x="1410" y="640" width="40" height="80" as="geometry" />
+      </mxCell>
+      <mxCell id="actor_gemini" value="&lt;&lt;External System&gt;&gt;&#xa;Google Gemini AI API" style="shape=umlActor;verticalLabelPosition=bottom;verticalAlign=top;html=1;outlineConnect=0;fillColor=#5E7D5E;strokeColor=#5E7D5E;fontStyle=1;" vertex="1" parent="1">
+        <mxGeometry x="1410" y="110" width="40" height="80" as="geometry" />
+      </mxCell>
+
+      <!-- Use Cases inside System Boundary -->
+      <mxCell id="uc_login" value="Autentikasi &amp; Verifikasi Sesi&#xa;Akun SPADA (SSO / Sanctum)" style="ellipse;whiteSpace=wrap;html=1;fillColor=#EDE3D6;strokeColor=#1A1008;fontStyle=1;" vertex="1" parent="1">
+        <mxGeometry x="660" y="90" width="240" height="65" as="geometry" />
+      </mxCell>
+
+      <mxCell id="uc_widget" value="Membuka Widget Bantuan Terpadu&#xa;di Halaman SPADA (KF-01)" style="ellipse;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#1A1008;" vertex="1" parent="1">
+        <mxGeometry x="410" y="180" width="240" height="65" as="geometry" />
+      </mxCell>
+
+      <mxCell id="uc_chatbot" value="Konsultasi Interaktif 24 Jam&#xa;dengan Asisten Virtual AI (KF-05)" style="ellipse;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#1A1008;fontStyle=1;" vertex="1" parent="1">
+        <mxGeometry x="410" y="290" width="250" height="70" as="geometry" />
+      </mxCell>
+
+      <mxCell id="uc_rag" value="Pencocokan Basis Pengetahuan FAQ&#xa;&amp; Evaluasi Skor Keyakinan (KN-03)" style="ellipse;whiteSpace=wrap;html=1;fillColor=#FFFBF0;strokeColor=#8C6C16;" vertex="1" parent="1">
+        <mxGeometry x="860" y="200" width="260" height="70" as="geometry" />
+      </mxCell>
+
+      <mxCell id="uc_handover" value="Mengalihkan Percakapan Chatbot&#xa;ke Tiket Petugas Manusia (KF-06)" style="ellipse;whiteSpace=wrap;html=1;fillColor=#FFFBF0;strokeColor=#8C6C16;fontStyle=1;" vertex="1" parent="1">
+        <mxGeometry x="860" y="310" width="260" height="70" as="geometry" />
+      </mxCell>
+
+      <mxCell id="uc_create_ticket" value="Mengajukan Laporan Kendala&#xa;(Tiket Baru)" style="ellipse;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#1A1008;fontStyle=1;" vertex="1" parent="1">
+        <mxGeometry x="410" y="420" width="240" height="65" as="geometry" />
+      </mxCell>
+
+      <mxCell id="uc_auto_classify" value="Klasifikasi Otomatis Kategori,&#xa;Prioritas &amp; Target SLA &lt; 15m (KF-07, KN-01)" style="ellipse;whiteSpace=wrap;html=1;fillColor=#FFFBF0;strokeColor=#8C6C16;" vertex="1" parent="1">
+        <mxGeometry x="860" y="420" width="280" height="70" as="geometry" />
+      </mxCell>
+
+      <mxCell id="uc_track_ticket" value="Melacak Status Laporan, Riwayat,&#xa;&amp; Mengirim Balasan (KF-03)" style="ellipse;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#1A1008;" vertex="1" parent="1">
+        <mxGeometry x="410" y="530" width="240" height="65" as="geometry" />
+      </mxCell>
+
+      <mxCell id="uc_notif" value="Menerima Notifikasi Perubahan&#xa;Status Laporan (KF-04)" style="ellipse;whiteSpace=wrap;html=1;fillColor=#FFFBF0;strokeColor=#8C6C16;" vertex="1" parent="1">
+        <mxGeometry x="410" y="640" width="240" height="65" as="geometry" />
+      </mxCell>
+
+      <mxCell id="uc_manage_ticket" value="Menangani Antrean Tiket, Mengubah&#xa;Status &amp; Membalas Pelapor" style="ellipse;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#1A1008;fontStyle=1;" vertex="1" parent="1">
+        <mxGeometry x="860" y="530" width="260" height="70" as="geometry" />
+      </mxCell>
+
+      <mxCell id="uc_escalate_l2" value="Eskalasi Tiket Kendala Berat&#xa;ke Tim Teknis &amp; Server (L2)" style="ellipse;whiteSpace=wrap;html=1;fillColor=#FFFBF0;strokeColor=#8C6C16;" vertex="1" parent="1">
+        <mxGeometry x="860" y="640" width="260" height="65" as="geometry" />
+      </mxCell>
+
+      <mxCell id="uc_manage_faq" value="Mengelola Artikel Panduan Mandiri&#xa;(Basis Pengetahuan FAQ)" style="ellipse;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#1A1008;" vertex="1" parent="1">
+        <mxGeometry x="860" y="740" width="260" height="65" as="geometry" />
+      </mxCell>
+
+      <mxCell id="uc_manage_sla" value="Mengatur Konfigurasi SLA, Jam Kerja,&#xa;&amp; Parameter Sistem (KN-04, KN-07)" style="ellipse;whiteSpace=wrap;html=1;fillColor=#EDE3D6;strokeColor=#1A1008;fontStyle=1;" vertex="1" parent="1">
+        <mxGeometry x="860" y="840" width="270" height="65" as="geometry" />
+      </mxCell>
+
+      <mxCell id="uc_analytics" value="Melihat Dashboard Analitik Kinerja &amp;&#xa;Laporan Teranonimisasi (KN-05)" style="ellipse;whiteSpace=wrap;html=1;fillColor=#EDE3D6;strokeColor=#8C6C16;fontStyle=1;" vertex="1" parent="1">
+        <mxGeometry x="460" y="840" width="280" height="70" as="geometry" />
+      </mxCell>
+
+      <!-- Actor Associations -->
+      <mxCell id="e1" style="endArrow=none;html=1;strokeColor=#1A1008;strokeWidth=1.5;" edge="1" parent="1" source="actor_mhs" target="uc_widget"><mxGeometry relative="1" as="geometry" /></mxCell>
+      <mxCell id="e2" style="endArrow=none;html=1;strokeColor=#1A1008;strokeWidth=1.5;" edge="1" parent="1" source="actor_mhs" target="uc_chatbot"><mxGeometry relative="1" as="geometry" /></mxCell>
+      <mxCell id="e3" style="endArrow=none;html=1;strokeColor=#1A1008;strokeWidth=1.5;" edge="1" parent="1" source="actor_mhs" target="uc_create_ticket"><mxGeometry relative="1" as="geometry" /></mxCell>
+      <mxCell id="e4" style="endArrow=none;html=1;strokeColor=#1A1008;strokeWidth=1.5;" edge="1" parent="1" source="actor_mhs" target="uc_track_ticket"><mxGeometry relative="1" as="geometry" /></mxCell>
+      <mxCell id="e5" style="endArrow=none;html=1;strokeColor=#1A1008;strokeWidth=1.5;" edge="1" parent="1" source="actor_mhs" target="uc_notif"><mxGeometry relative="1" as="geometry" /></mxCell>
+
+      <mxCell id="e6" style="endArrow=none;html=1;strokeColor=#1A1008;strokeWidth=1.5;" edge="1" parent="1" source="actor_dosen" target="uc_widget"><mxGeometry relative="1" as="geometry" /></mxCell>
+      <mxCell id="e7" style="endArrow=none;html=1;strokeColor=#1A1008;strokeWidth=1.5;" edge="1" parent="1" source="actor_dosen" target="uc_chatbot"><mxGeometry relative="1" as="geometry" /></mxCell>
+      <mxCell id="e8" style="endArrow=none;html=1;strokeColor=#1A1008;strokeWidth=1.5;" edge="1" parent="1" source="actor_dosen" target="uc_create_ticket"><mxGeometry relative="1" as="geometry" /></mxCell>
+      <mxCell id="e9" style="endArrow=none;html=1;strokeColor=#1A1008;strokeWidth=1.5;" edge="1" parent="1" source="actor_dosen" target="uc_track_ticket"><mxGeometry relative="1" as="geometry" /></mxCell>
+      <mxCell id="e10" style="endArrow=none;html=1;strokeColor=#1A1008;strokeWidth=1.5;" edge="1" parent="1" source="actor_dosen" target="uc_notif"><mxGeometry relative="1" as="geometry" /></mxCell>
+
+      <mxCell id="e11" style="endArrow=none;html=1;strokeColor=#8C6C16;strokeWidth=1.5;" edge="1" parent="1" source="actor_pimpinan" target="uc_analytics"><mxGeometry relative="1" as="geometry" /></mxCell>
+
+      <mxCell id="e12" style="endArrow=none;html=1;strokeColor=#1A1008;strokeWidth=1.5;" edge="1" parent="1" source="actor_l1" target="uc_manage_ticket"><mxGeometry relative="1" as="geometry" /></mxCell>
+      <mxCell id="e13" style="endArrow=none;html=1;strokeColor=#1A1008;strokeWidth=1.5;" edge="1" parent="1" source="actor_l1" target="uc_escalate_l2"><mxGeometry relative="1" as="geometry" /></mxCell>
+      <mxCell id="e14" style="endArrow=none;html=1;strokeColor=#1A1008;strokeWidth=1.5;" edge="1" parent="1" source="actor_l1" target="uc_manage_faq"><mxGeometry relative="1" as="geometry" /></mxCell>
+      <mxCell id="e15" style="endArrow=none;html=1;strokeColor=#1A1008;strokeWidth=1.5;" edge="1" parent="1" source="actor_l1" target="uc_analytics"><mxGeometry relative="1" as="geometry" /></mxCell>
+
+      <mxCell id="e16" style="endArrow=none;html=1;strokeColor=#1A1008;strokeWidth=1.5;" edge="1" parent="1" source="actor_l2" target="uc_manage_ticket"><mxGeometry relative="1" as="geometry" /></mxCell>
+      <mxCell id="e17" style="endArrow=none;html=1;strokeColor=#1A1008;strokeWidth=1.5;" edge="1" parent="1" source="actor_l2" target="uc_manage_faq"><mxGeometry relative="1" as="geometry" /></mxCell>
+      <mxCell id="e18" style="endArrow=none;html=1;strokeColor=#1A1008;strokeWidth=1.5;" edge="1" parent="1" source="actor_l2" target="uc_manage_sla"><mxGeometry relative="1" as="geometry" /></mxCell>
+      <mxCell id="e19" style="endArrow=none;html=1;strokeColor=#1A1008;strokeWidth=1.5;" edge="1" parent="1" source="actor_l2" target="uc_analytics"><mxGeometry relative="1" as="geometry" /></mxCell>
+
+      <mxCell id="e20" style="endArrow=none;html=1;strokeColor=#5E7D5E;strokeWidth=1.5;" edge="1" parent="1" source="uc_rag" target="actor_gemini"><mxGeometry relative="1" as="geometry" /></mxCell>
+
+      <!-- Include & Extend Relationships -->
+      <mxCell id="inc1" value="&lt;&lt;include&gt;&gt;" style="endArrow=open;endSize=12;dashed=1;html=1;strokeColor=#8C6C16;" edge="1" parent="1" source="uc_chatbot" target="uc_rag"><mxGeometry relative="1" as="geometry" /></mxCell>
+      <mxCell id="ext1" value="&lt;&lt;extend&gt;&gt;&#xa;[Confidence &lt; 0.55 / Klik Alih]" style="endArrow=open;endSize=12;dashed=1;html=1;strokeColor=#8C6C16;" edge="1" parent="1" source="uc_handover" target="uc_chatbot"><mxGeometry relative="1" as="geometry" /></mxCell>
+      <mxCell id="inc2" value="&lt;&lt;include&gt;&gt;" style="endArrow=open;endSize=12;dashed=1;html=1;strokeColor=#8C6C16;" edge="1" parent="1" source="uc_handover" target="uc_auto_classify"><mxGeometry relative="1" as="geometry" /></mxCell>
+      <mxCell id="inc3" value="&lt;&lt;include&gt;&gt;" style="endArrow=open;endSize=12;dashed=1;html=1;strokeColor=#8C6C16;" edge="1" parent="1" source="uc_create_ticket" target="uc_auto_classify"><mxGeometry relative="1" as="geometry" /></mxCell>
+      <mxCell id="inc4" value="&lt;&lt;include&gt;&gt;" style="endArrow=open;endSize=12;dashed=1;html=1;strokeColor=#8C6C16;" edge="1" parent="1" source="uc_manage_ticket" target="uc_notif"><mxGeometry relative="1" as="geometry" /></mxCell>
+      <mxCell id="ext2" value="&lt;&lt;extend&gt;&gt;&#xa;[Kendala Infrastruktur/Server]" style="endArrow=open;endSize=12;dashed=1;html=1;strokeColor=#8C6C16;" edge="1" parent="1" source="uc_escalate_l2" target="uc_manage_ticket"><mxGeometry relative="1" as="geometry" /></mxCell>
+      <mxCell id="inc5" value="&lt;&lt;include&gt;&gt;" style="endArrow=open;endSize=12;dashed=1;html=1;strokeColor=#1A1008;" edge="1" parent="1" source="uc_widget" target="uc_login"><mxGeometry relative="1" as="geometry" /></mxCell>
+      <mxCell id="inc6" value="&lt;&lt;include&gt;&gt;" style="endArrow=open;endSize=12;dashed=1;html=1;strokeColor=#1A1008;" edge="1" parent="1" source="uc_manage_ticket" target="uc_login"><mxGeometry relative="1" as="geometry" /></mxCell>
+    </root>
+  </mxGraphModel>
+</diagram>
+</mxfile>

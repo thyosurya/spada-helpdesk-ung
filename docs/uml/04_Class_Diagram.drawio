@@ -1,0 +1,79 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<mxfile host="app.diagrams.net" modified="2026-11-09T15:10:00.000Z" agent="SPADA-UNG-UML-Generator" version="24.7.17" type="device">
+<diagram id="uml-class" name="4. Class Diagram">
+  <mxGraphModel dx="1500" dy="1000" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1750" pageHeight="1200" math="0" shadow="0">
+    <root>
+      <mxCell id="0" />
+      <mxCell id="1" parent="0" />
+
+      <!-- Class: User -->
+      <mxCell id="cls_user" value="&lt;b&gt;User&lt;/b&gt;&#xa;&lt;hr&gt;+ id: bigint&#xa;+ identity_number: string (unique)&#xa;+ name: string&#xa;+ email: string (unique)&#xa;+ role: enum(mahasiswa, dosen, petugas_l1, admin_l2, pimpinan)&#xa;+ faculty: string?&#xa;+ study_program: string?&#xa;+ preferred_locale: string&#xa;+ password: string (hashed)&#xa;&lt;hr&gt;+ permissionsMatrix(): array&#xa;+ canUseChatbotAndCreateTicket(): bool&#xa;+ canViewAllTickets(): bool&#xa;+ canUpdateAndReplyTickets(): bool&#xa;+ canViewAnalytics(): bool&#xa;+ canManageSystemConfig(): bool&#xa;+ maskedIdentityNumber(): string" style="verticalAlign=top;align=left;overflow=fill;html=1;whiteSpace=wrap;fillColor=#FFFFFF;strokeColor=#1A1008;spacingLeft=8;spacingRight=8;spacingTop=6;" vertex="1" parent="1">
+        <mxGeometry x="60" y="60" width="350" height="280" as="geometry" />
+      </mxCell>
+
+      <!-- Class: TicketCategory -->
+      <mxCell id="cls_category" value="&lt;b&gt;TicketCategory&lt;/b&gt;&#xa;&lt;hr&gt;+ id: bigint&#xa;+ slug: string (unique)&#xa;+ name_id: string&#xa;+ name_en: string&#xa;+ description_id: text?&#xa;+ default_priority: string&#xa;+ keywords_id: json&#xa;+ keywords_en: json&#xa;+ sla_first_response_minutes: int&#xa;+ is_active: boolean&#xa;&lt;hr&gt;+ localizedName(locale): string&#xa;+ toLocalizedArray(locale): array" style="verticalAlign=top;align=left;overflow=fill;html=1;whiteSpace=wrap;fillColor=#FFFFFF;strokeColor=#1A1008;spacingLeft=8;spacingRight=8;spacingTop=6;" vertex="1" parent="1">
+        <mxGeometry x="520" y="60" width="300" height="230" as="geometry" />
+      </mxCell>
+
+      <!-- Class: Faq -->
+      <mxCell id="cls_faq" value="&lt;b&gt;Faq&lt;/b&gt;&#xa;&lt;hr&gt;+ id: bigint&#xa;+ ticket_category_id: bigint? (FK)&#xa;+ slug: string (unique)&#xa;+ question_id: string&#xa;+ question_en: string&#xa;+ answer_id: text&#xa;+ answer_en: text&#xa;+ steps_id: json&#xa;+ steps_en: json&#xa;+ keywords_id: json&#xa;+ view_count: int&#xa;+ helpful_count: int&#xa;+ is_published: boolean&#xa;&lt;hr&gt;+ localizedQuestion(locale): string&#xa;+ localizedAnswer(locale): string&#xa;+ localizedSteps(locale): array" style="verticalAlign=top;align=left;overflow=fill;html=1;whiteSpace=wrap;fillColor=#FFFBF0;strokeColor=#8C6C16;spacingLeft=8;spacingRight=8;spacingTop=6;" vertex="1" parent="1">
+        <mxGeometry x="930" y="60" width="310" height="270" as="geometry" />
+      </mxCell>
+
+      <!-- Class: SystemSetting -->
+      <mxCell id="cls_setting" value="&lt;b&gt;SystemSetting&lt;/b&gt;&#xa;&lt;hr&gt;+ id: bigint&#xa;+ key: string (unique)&#xa;+ value: text&#xa;+ type: string&#xa;+ description_id: string&#xa;+ updated_by: bigint? (FK)&#xa;&lt;hr&gt;+ {static} getValue(key, default): mixed&#xa;+ {static} setValue(key, val, userId): self" style="verticalAlign=top;align=left;overflow=fill;html=1;whiteSpace=wrap;fillColor=#EDE3D6;strokeColor=#1A1008;spacingLeft=8;spacingRight=8;spacingTop=6;" vertex="1" parent="1">
+        <mxGeometry x="1330" y="60" width="310" height="190" as="geometry" />
+      </mxCell>
+
+      <!-- Class: ChatbotSession -->
+      <mxCell id="cls_chat_sess" value="&lt;b&gt;ChatbotSession&lt;/b&gt;&#xa;&lt;hr&gt;+ id: bigint&#xa;+ session_uuid: uuid (unique)&#xa;+ user_id: bigint (FK)&#xa;+ spada_page_context: string?&#xa;+ spada_course_name: string?&#xa;+ locale: string&#xa;+ status: enum(active, resolved_by_bot, handed_over_to_ticket, closed)&#xa;+ last_confidence_score: float?&#xa;+ escalated_ticket_id: bigint? (FK)&#xa;+ handed_over_at: timestamp?&#xa;&lt;hr&gt;+ messages(): HasMany&lt;ChatbotMessage&gt;&#xa;+ escalatedTicket(): BelongsTo&lt;Ticket&gt;" style="verticalAlign=top;align=left;overflow=fill;html=1;whiteSpace=wrap;fillColor=#FFFFFF;strokeColor=#1A1008;spacingLeft=8;spacingRight=8;spacingTop=6;" vertex="1" parent="1">
+        <mxGeometry x="60" y="420" width="350" height="240" as="geometry" />
+      </mxCell>
+
+      <!-- Class: ChatbotMessage -->
+      <mxCell id="cls_chat_msg" value="&lt;b&gt;ChatbotMessage&lt;/b&gt;&#xa;&lt;hr&gt;+ id: bigint&#xa;+ chatbot_session_id: bigint (FK)&#xa;+ sender_type: enum(user, bot, system)&#xa;+ message_encrypted: text (AES-256)&#xa;+ matched_faq_id: bigint? (FK)&#xa;+ confidence_score: float?&#xa;+ suggest_handover: boolean&#xa;+ is_helpful: boolean?&#xa;+ metadata: json&#xa;&lt;hr&gt;+ getMessageAttribute(): string&#xa;+ getMaskedMessageAttribute(): string" style="verticalAlign=top;align=left;overflow=fill;html=1;whiteSpace=wrap;fillColor=#FFFFFF;strokeColor=#1A1008;spacingLeft=8;spacingRight=8;spacingTop=6;" vertex="1" parent="1">
+        <mxGeometry x="60" y="730" width="350" height="230" as="geometry" />
+      </mxCell>
+
+      <!-- Class: Ticket -->
+      <mxCell id="cls_ticket" value="&lt;b&gt;Ticket&lt;/b&gt;&#xa;&lt;hr&gt;+ id: bigint&#xa;+ ticket_number: string (SPD-YYYY-XXXX)&#xa;+ reporter_id: bigint (FK)&#xa;+ ticket_category_id: bigint? (FK)&#xa;+ assigned_to_id: bigint? (FK)&#xa;+ chatbot_session_id: bigint? (FK)&#xa;+ subject: string&#xa;+ description_encrypted: text (AES-256)&#xa;+ spada_course_context: string?&#xa;+ priority: enum(urgent, high, medium, low)&#xa;+ priority_reason: string?&#xa;+ auto_classified: boolean&#xa;+ classification_confidence: float?&#xa;+ status: enum(Submitted, In Review, In Progress, Resolved, Closed)&#xa;+ support_tier: enum(L1, L2)&#xa;+ first_response_due_at: timestamp?&#xa;+ first_responded_at: timestamp?&#xa;+ resolved_at: timestamp?&#xa;&lt;hr&gt;+ getFirstResponseMinutesAttribute(): int?&#xa;+ isFirstResponseWithinTarget(): bool?" style="verticalAlign=top;align=left;overflow=fill;html=1;whiteSpace=wrap;fillColor=#FFFBF0;strokeColor=#8C6C16;spacingLeft=8;spacingRight=8;spacingTop=6;" vertex="1" parent="1">
+        <mxGeometry x="500" y="380" width="380" height="360" as="geometry" />
+      </mxCell>
+
+      <!-- Class: TicketReply -->
+      <mxCell id="cls_reply" value="&lt;b&gt;TicketReply&lt;/b&gt;&#xa;&lt;hr&gt;+ id: bigint&#xa;+ ticket_id: bigint (FK)&#xa;+ user_id: bigint (FK)&#xa;+ message_encrypted: text (AES-256)&#xa;+ is_internal_note: boolean&#xa;+ created_at: timestamp&#xa;&lt;hr&gt;+ getMessageAttribute(): string" style="verticalAlign=top;align=left;overflow=fill;html=1;whiteSpace=wrap;fillColor=#FFFFFF;strokeColor=#1A1008;spacingLeft=8;spacingRight=8;spacingTop=6;" vertex="1" parent="1">
+        <mxGeometry x="500" y="810" width="320" height="170" as="geometry" />
+      </mxCell>
+
+      <!-- Class: TicketStatusHistory -->
+      <mxCell id="cls_history" value="&lt;b&gt;TicketStatusHistory&lt;/b&gt;&#xa;&lt;hr&gt;+ id: bigint&#xa;+ ticket_id: bigint (FK)&#xa;+ changed_by_id: bigint? (FK)&#xa;+ old_status: string?&#xa;+ new_status: string&#xa;+ support_tier: string&#xa;+ note: text?&#xa;+ created_at: timestamp" style="verticalAlign=top;align=left;overflow=fill;html=1;whiteSpace=wrap;fillColor=#FFFFFF;strokeColor=#1A1008;spacingLeft=8;spacingRight=8;spacingTop=6;" vertex="1" parent="1">
+        <mxGeometry x="960" y="400" width="300" height="180" as="geometry" />
+      </mxCell>
+
+      <!-- Class: TicketNotification -->
+      <mxCell id="cls_notif" value="&lt;b&gt;TicketNotification&lt;/b&gt;&#xa;&lt;hr&gt;+ id: bigint&#xa;+ user_id: bigint (FK)&#xa;+ ticket_id: bigint (FK)&#xa;+ type: string&#xa;+ old_status: string?&#xa;+ new_status: string?&#xa;+ title_id: string&#xa;+ message_id: text&#xa;+ is_read: boolean&#xa;+ read_at: timestamp?&#xa;&lt;hr&gt;+ toLocalizedArray(locale): array" style="verticalAlign=top;align=left;overflow=fill;html=1;whiteSpace=wrap;fillColor=#FFFFFF;strokeColor=#1A1008;spacingLeft=8;spacingRight=8;spacingTop=6;" vertex="1" parent="1">
+        <mxGeometry x="960" y="640" width="300" height="230" as="geometry" />
+      </mxCell>
+
+      <!-- Domain Services Box -->
+      <mxCell id="cls_services" value="&lt;b&gt;&amp;lt;&amp;lt;Service Layer&amp;gt;&amp;gt; Domain Services&lt;/b&gt;&#xa;&lt;hr&gt;&lt;b&gt;ChatbotService&lt;/b&gt;&#xa;+ processUserMessage(session, text, locale): array&#xa;+ handoverToTicket(session, user, ...): Ticket&#xa;+ matchBestFaq(lowerText, locale): array&#xa;+ maybeEnhanceWithGemini(...): string?&#xa;+ answerOpenQuestionWithAi(...): string?&#xa;&lt;hr&gt;&lt;b&gt;TicketClassificationService&lt;/b&gt;&#xa;+ classify(subject, description, categoryId): array&#xa;&lt;hr&gt;&lt;b&gt;TicketNotificationService&lt;/b&gt;&#xa;+ recordStatusChangeAndNotify(ticket, actor, ...): TicketNotification&#xa;&lt;hr&gt;&lt;b&gt;OperationalHoursService&lt;/b&gt;&#xa;+ getOperationalStatus(now, locale): array&#xa;+ isFormalWorkHours(now): bool" style="verticalAlign=top;align=left;overflow=fill;html=1;whiteSpace=wrap;fillColor=#EDE3D6;strokeColor=#1A1008;spacingLeft=8;spacingRight=8;spacingTop=6;" vertex="1" parent="1">
+        <mxGeometry x="1320" y="380" width="360" height="330" as="geometry" />
+      </mxCell>
+
+      <!-- Associations -->
+      <mxCell id="rel1" value="1..*" style="endArrow=open;html=1;strokeColor=#1A1008;" edge="1" parent="1" source="cls_user" target="cls_chat_sess"><mxGeometry relative="1" as="geometry" /></mxCell>
+      <mxCell id="rel2" value="1..*" style="endArrow=open;html=1;strokeColor=#1A1008;" edge="1" parent="1" source="cls_chat_sess" target="cls_chat_msg"><mxGeometry relative="1" as="geometry" /></mxCell>
+      <mxCell id="rel3" value="1..*" style="endArrow=open;html=1;strokeColor=#1A1008;" edge="1" parent="1" source="cls_user" target="cls_ticket"><mxGeometry relative="1" as="geometry" /></mxCell>
+      <mxCell id="rel4" value="1..*" style="endArrow=open;html=1;strokeColor=#1A1008;" edge="1" parent="1" source="cls_category" target="cls_ticket"><mxGeometry relative="1" as="geometry" /></mxCell>
+      <mxCell id="rel5" value="1..*" style="endArrow=open;html=1;strokeColor=#8C6C16;" edge="1" parent="1" source="cls_category" target="cls_faq"><mxGeometry relative="1" as="geometry" /></mxCell>
+      <mxCell id="rel6" value="0..1" style="endArrow=open;html=1;strokeColor=#8C6C16;" edge="1" parent="1" source="cls_chat_sess" target="cls_ticket"><mxGeometry relative="1" as="geometry" /></mxCell>
+      <mxCell id="rel7" value="1..*" style="endArrow=open;html=1;strokeColor=#1A1008;" edge="1" parent="1" source="cls_ticket" target="cls_reply"><mxGeometry relative="1" as="geometry" /></mxCell>
+      <mxCell id="rel8" value="1..*" style="endArrow=open;html=1;strokeColor=#1A1008;" edge="1" parent="1" source="cls_ticket" target="cls_history"><mxGeometry relative="1" as="geometry" /></mxCell>
+      <mxCell id="rel9" value="1..*" style="endArrow=open;html=1;strokeColor=#1A1008;" edge="1" parent="1" source="cls_ticket" target="cls_notif"><mxGeometry relative="1" as="geometry" /></mxCell>
+      <mxCell id="rel10" value="uses" style="endArrow=open;dashed=1;html=1;strokeColor=#8C6C16;" edge="1" parent="1" source="cls_services" target="cls_ticket"><mxGeometry relative="1" as="geometry" /></mxCell>
+      <mxCell id="rel11" value="uses" style="endArrow=open;dashed=1;html=1;strokeColor=#8C6C16;" edge="1" parent="1" source="cls_services" target="cls_faq"><mxGeometry relative="1" as="geometry" /></mxCell>
+    </root>
+  </mxGraphModel>
+</diagram>
+</mxfile>

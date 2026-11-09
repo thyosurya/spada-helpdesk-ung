@@ -1,0 +1,95 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<mxfile host="app.diagrams.net" modified="2026-11-09T15:10:00.000Z" agent="SPADA-UNG-UML-Generator" version="24.7.17" type="device">
+<diagram id="uml-sequence" name="3. Sequence Diagram">
+  <mxGraphModel dx="1450" dy="950" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1650" pageHeight="1100" math="0" shadow="0">
+    <root>
+      <mxCell id="0" />
+      <mxCell id="1" parent="0" />
+
+      <!-- Lifelines -->
+      <mxCell id="lf_user" value=":Mahasiswa / Dosen" style="shape=umlLifeline;perimeter=lifelinePerimeter;whiteSpace=wrap;html=1;container=1;collapsible=0;recursiveResize=0;outlineConnect=0;fillColor=#1A1008;fontColor=#F5EFE7;strokeColor=#1A1008;fontStyle=1;size=45;" vertex="1" parent="1">
+        <mxGeometry x="60" y="50" width="140" height="960" as="geometry" />
+      </mxCell>
+      <mxCell id="lf_ui" value=":Next.js Portal &amp;&#xa;SpadaWidgetDrawer" style="shape=umlLifeline;perimeter=lifelinePerimeter;whiteSpace=wrap;html=1;container=1;collapsible=0;recursiveResize=0;outlineConnect=0;fillColor=#EDE3D6;strokeColor=#1A1008;fontStyle=1;size=45;" vertex="1" parent="1">
+        <mxGeometry x="250" y="50" width="150" height="960" as="geometry" />
+      </mxCell>
+      <mxCell id="lf_ctrl" value=":ChatbotController &amp;&#xa;TicketController" style="shape=umlLifeline;perimeter=lifelinePerimeter;whiteSpace=wrap;html=1;container=1;collapsible=0;recursiveResize=0;outlineConnect=0;fillColor=#EDE3D6;strokeColor=#1A1008;fontStyle=1;size=45;" vertex="1" parent="1">
+        <mxGeometry x="450" y="50" width="150" height="960" as="geometry" />
+      </mxCell>
+      <mxCell id="lf_chat_svc" value=":ChatbotService&#xa;(RAG + Gemini AI)" style="shape=umlLifeline;perimeter=lifelinePerimeter;whiteSpace=wrap;html=1;container=1;collapsible=0;recursiveResize=0;outlineConnect=0;fillColor=#FFFBF0;strokeColor=#8C6C16;fontStyle=1;size=45;" vertex="1" parent="1">
+        <mxGeometry x="660" y="50" width="150" height="960" as="geometry" />
+      </mxCell>
+      <mxCell id="lf_class_svc" value=":TicketClassification&#xa;Service (KF-07)" style="shape=umlLifeline;perimeter=lifelinePerimeter;whiteSpace=wrap;html=1;container=1;collapsible=0;recursiveResize=0;outlineConnect=0;fillColor=#FFFBF0;strokeColor=#8C6C16;fontStyle=1;size=45;" vertex="1" parent="1">
+        <mxGeometry x="870" y="50" width="150" height="960" as="geometry" />
+      </mxCell>
+      <mxCell id="lf_db" value=":SQLite Database&#xa;(AES-256 Encrypted)" style="shape=umlLifeline;perimeter=lifelinePerimeter;whiteSpace=wrap;html=1;container=1;collapsible=0;recursiveResize=0;outlineConnect=0;fillColor=#FAF7F2;strokeColor=#1A1008;fontStyle=1;size=45;" vertex="1" parent="1">
+        <mxGeometry x="1080" y="50" width="150" height="960" as="geometry" />
+      </mxCell>
+      <mxCell id="lf_officer" value=":Petugas Helpdesk&#xa;(L1 / Admin L2)" style="shape=umlLifeline;perimeter=lifelinePerimeter;whiteSpace=wrap;html=1;container=1;collapsible=0;recursiveResize=0;outlineConnect=0;fillColor=#1A1008;fontColor=#F5EFE7;strokeColor=#1A1008;fontStyle=1;size=45;" vertex="1" parent="1">
+        <mxGeometry x="1290" y="50" width="150" height="960" as="geometry" />
+      </mxCell>
+
+      <!-- Sequence Messages -->
+      <mxCell id="sm1" value="1: Klik Widget Bantuan SPADA (KF-01)" style="html=1;verticalAlign=bottom;endArrow=block;strokeColor=#1A1008;" edge="1" parent="1">
+        <mxGeometry relative="1" as="geometry"><mxPoint x="130" y="130" as="sourcePoint" /><mxPoint x="325" y="130" as="targetPoint" /></mxGeometry>
+      </mxCell>
+      <mxCell id="sm2" value="2: POST /api/widget/open (Bearer Token, Context)" style="html=1;verticalAlign=bottom;endArrow=block;strokeColor=#1A1008;" edge="1" parent="1">
+        <mxGeometry relative="1" as="geometry"><mxPoint x="325" y="165" as="sourcePoint" /><mxPoint x="525" y="165" as="targetPoint" /></mxGeometry>
+      </mxCell>
+      <mxCell id="sm3" value="3: Return OperationalStatus (24h) + ActiveSession + FAQs" style="html=1;verticalAlign=bottom;endArrow=open;dashed=1;strokeColor=#5E7D5E;" edge="1" parent="1">
+        <mxGeometry relative="1" as="geometry"><mxPoint x="525" y="200" as="sourcePoint" /><mxPoint x="325" y="200" as="targetPoint" /></mxGeometry>
+      </mxCell>
+
+      <mxCell id="sm4" value="4: Kirim Pertanyaan Kendala (KF-05)" style="html=1;verticalAlign=bottom;endArrow=block;strokeColor=#1A1008;" edge="1" parent="1">
+        <mxGeometry relative="1" as="geometry"><mxPoint x="130" y="250" as="sourcePoint" /><mxPoint x="325" y="250" as="targetPoint" /></mxGeometry>
+      </mxCell>
+      <mxCell id="sm5" value="5: POST /api/chatbot/sessions/{uuid}/messages" style="html=1;verticalAlign=bottom;endArrow=block;strokeColor=#1A1008;" edge="1" parent="1">
+        <mxGeometry relative="1" as="geometry"><mxPoint x="325" y="285" as="sourcePoint" /><mxPoint x="525" y="285" as="targetPoint" /></mxGeometry>
+      </mxCell>
+      <mxCell id="sm6" value="6: processUserMessage(session, text, locale)" style="html=1;verticalAlign=bottom;endArrow=block;strokeColor=#8C6C16;" edge="1" parent="1">
+        <mxGeometry relative="1" as="geometry"><mxPoint x="525" y="320" as="sourcePoint" /><mxPoint x="735" y="320" as="targetPoint" /></mxGeometry>
+      </mxCell>
+      <mxCell id="sm7" value="7: Query Published FAQs &amp; Save Encrypted Message (KN-05)" style="html=1;verticalAlign=bottom;endArrow=block;strokeColor=#1A1008;" edge="1" parent="1">
+        <mxGeometry relative="1" as="geometry"><mxPoint x="735" y="355" as="sourcePoint" /><mxPoint x="1155" y="355" as="targetPoint" /></mxGeometry>
+      </mxCell>
+      <mxCell id="sm8" value="8: Return Bot Reply + Steps + Confidence Score (&lt;= 5 dtk KN-03)" style="html=1;verticalAlign=bottom;endArrow=open;dashed=1;strokeColor=#5E7D5E;" edge="1" parent="1">
+        <mxGeometry relative="1" as="geometry"><mxPoint x="735" y="400" as="sourcePoint" /><mxPoint x="325" y="400" as="targetPoint" /></mxGeometry>
+      </mxCell>
+
+      <!-- Handover & Auto Classification -->
+      <mxCell id="sm9" value="9: Klik 'Hubungi Petugas' / Handover (KF-06)" style="html=1;verticalAlign=bottom;endArrow=block;strokeColor=#8C6C16;fontStyle=1;" edge="1" parent="1">
+        <mxGeometry relative="1" as="geometry"><mxPoint x="130" y="460" as="sourcePoint" /><mxPoint x="325" y="460" as="targetPoint" /></mxGeometry>
+      </mxCell>
+      <mxCell id="sm10" value="10: POST /api/chatbot/sessions/{uuid}/handover" style="html=1;verticalAlign=bottom;endArrow=block;strokeColor=#8C6C16;" edge="1" parent="1">
+        <mxGeometry relative="1" as="geometry"><mxPoint x="325" y="495" as="sourcePoint" /><mxPoint x="525" y="495" as="targetPoint" /></mxGeometry>
+      </mxCell>
+      <mxCell id="sm11" value="11: handoverToTicket(session, user)" style="html=1;verticalAlign=bottom;endArrow=block;strokeColor=#8C6C16;" edge="1" parent="1">
+        <mxGeometry relative="1" as="geometry"><mxPoint x="525" y="530" as="sourcePoint" /><mxPoint x="735" y="530" as="targetPoint" /></mxGeometry>
+      </mxCell>
+      <mxCell id="sm12" value="12: classify(subject, compiledTranscript) [KF-07 &amp; KN-01]" style="html=1;verticalAlign=bottom;endArrow=block;strokeColor=#8C6C16;" edge="1" parent="1">
+        <mxGeometry relative="1" as="geometry"><mxPoint x="735" y="565" as="sourcePoint" /><mxPoint x="945" y="565" as="targetPoint" /></mxGeometry>
+      </mxCell>
+      <mxCell id="sm13" value="13: Return Category, Priority (URGENT), SLA Target (&lt;15m)" style="html=1;verticalAlign=bottom;endArrow=open;dashed=1;strokeColor=#8C6C16;" edge="1" parent="1">
+        <mxGeometry relative="1" as="geometry"><mxPoint x="945" y="600" as="sourcePoint" /><mxPoint x="735" y="600" as="targetPoint" /></mxGeometry>
+      </mxCell>
+      <mxCell id="sm14" value="14: INSERT Ticket (SPD-YYYY-XXXX) + History + Notification" style="html=1;verticalAlign=bottom;endArrow=block;strokeColor=#1A1008;" edge="1" parent="1">
+        <mxGeometry relative="1" as="geometry"><mxPoint x="735" y="640" as="sourcePoint" /><mxPoint x="1155" y="640" as="targetPoint" /></mxGeometry>
+      </mxCell>
+      <mxCell id="sm15" value="15: Tampilkan Tiket Baru &amp; Status 'Submitted' (KF-03)" style="html=1;verticalAlign=bottom;endArrow=open;dashed=1;strokeColor=#5E7D5E;" edge="1" parent="1">
+        <mxGeometry relative="1" as="geometry"><mxPoint x="525" y="680" as="sourcePoint" /><mxPoint x="130" y="680" as="targetPoint" /></mxGeometry>
+      </mxCell>
+
+      <!-- Officer Handling & Status Change Notification -->
+      <mxCell id="sm16" value="16: PATCH /api/tickets/{id}/status (status='In Progress', note)" style="html=1;verticalAlign=bottom;endArrow=block;strokeColor=#1A1008;fontStyle=1;" edge="1" parent="1">
+        <mxGeometry relative="1" as="geometry"><mxPoint x="1365" y="745" as="sourcePoint" /><mxPoint x="525" y="745" as="targetPoint" /></mxGeometry>
+      </mxCell>
+      <mxCell id="sm17" value="17: Record first_responded_at (KN-01) + TicketStatusHistory + Notification (KF-04)" style="html=1;verticalAlign=bottom;endArrow=block;strokeColor=#1A1008;" edge="1" parent="1">
+        <mxGeometry relative="1" as="geometry"><mxPoint x="525" y="790" as="sourcePoint" /><mxPoint x="1155" y="790" as="targetPoint" /></mxGeometry>
+      </mxCell>
+      <mxCell id="sm18" value="18: Notifikasi Perubahan Status &amp; Balasan Tampil ke Pelapor (KF-04)" style="html=1;verticalAlign=bottom;endArrow=open;dashed=1;strokeColor=#8C6C16;fontStyle=1;" edge="1" parent="1">
+        <mxGeometry relative="1" as="geometry"><mxPoint x="525" y="845" as="sourcePoint" /><mxPoint x="130" y="845" as="targetPoint" /></mxGeometry>
+      </mxCell>
+    </root>
+  </mxGraphModel>
+</diagram>
+</mxfile>

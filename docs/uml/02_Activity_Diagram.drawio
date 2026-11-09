@@ -1,0 +1,105 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<mxfile host="app.diagrams.net" modified="2026-11-09T15:10:00.000Z" agent="SPADA-UNG-UML-Generator" version="24.7.17" type="device">
+<diagram id="uml-activity" name="2. Activity Diagram">
+  <mxGraphModel dx="1450" dy="950" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1600" pageHeight="1150" math="0" shadow="0">
+    <root>
+      <mxCell id="0" />
+      <mxCell id="1" parent="0" />
+
+      <!-- Swimlanes -->
+      <mxCell id="lane_user" value="Mahasiswa / Dosen" style="swimlane;startSize=40;fillColor=#FAF7F2;strokeColor=#1A1008;fontStyle=1;fontSize=13;" vertex="1" parent="1">
+        <mxGeometry x="60" y="40" width="340" height="1040" as="geometry" />
+      </mxCell>
+      <mxCell id="lane_bot" value="Asisten Virtual AI &amp; Basis FAQ (RAG)" style="swimlane;startSize=40;fillColor=#FAF7F2;strokeColor=#1A1008;fontStyle=1;fontSize=13;" vertex="1" parent="1">
+        <mxGeometry x="400" y="40" width="380" height="1040" as="geometry" />
+      </mxCell>
+      <mxCell id="lane_system" value="Mesin Klasifikasi &amp; Tiket (Laravel API)" style="swimlane;startSize=40;fillColor=#FAF7F2;strokeColor=#1A1008;fontStyle=1;fontSize=13;" vertex="1" parent="1">
+        <mxGeometry x="780" y="40" width="380" height="1040" as="geometry" />
+      </mxCell>
+      <mxCell id="lane_officer" value="Admin Helpdesk (L1) &amp; Tim Teknis (L2)" style="swimlane;startSize=40;fillColor=#FAF7F2;strokeColor=#1A1008;fontStyle=1;fontSize=13;" vertex="1" parent="1">
+        <mxGeometry x="1160" y="40" width="360" height="1040" as="geometry" />
+      </mxCell>
+
+      <!-- Nodes in Lane 1: User -->
+      <mxCell id="act_start" value="" style="ellipse;html=1;shape=startState;fillColor=#1A1008;strokeColor=#1A1008;" vertex="1" parent="lane_user">
+        <mxGeometry x="150" y="65" width="36" height="36" as="geometry" />
+      </mxCell>
+      <mxCell id="act_login" value="Login ke Portal / Buka Widget&#xa;Bantuan SPADA (KF-01)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#1A1008;fontStyle=1;" vertex="1" parent="lane_user">
+        <mxGeometry x="50" y="135" width="240" height="55" as="geometry" />
+      </mxCell>
+      <mxCell id="act_ask" value="Mengirim Pertanyaan Kendala&#xa;ke Asisten Virtual (KF-05)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#1A1008;" vertex="1" parent="lane_user">
+        <mxGeometry x="50" y="230" width="240" height="55" as="geometry" />
+      </mxCell>
+      <mxCell id="act_eval_user" value="Kendala&#xa;Teratasi?" style="rhombus;whiteSpace=wrap;html=1;fillColor=#FFFBF0;strokeColor=#8C6C16;fontStyle=1;" vertex="1" parent="lane_user">
+        <mxGeometry x="105" y="430" width="130" height="80" as="geometry" />
+      </mxCell>
+      <mxCell id="act_click_handover" value="Klik 'Hubungi Petugas' /&#xa;Ajukan Formulir Laporan (KF-06)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#EDE3D6;strokeColor=#1A1008;fontStyle=1;" vertex="1" parent="lane_user">
+        <mxGeometry x="50" y="560" width="240" height="55" as="geometry" />
+      </mxCell>
+      <mxCell id="act_read_notif" value="Menerima Notifikasi &amp; Melihat&#xa;Riwayat Penanganan Tiket (KF-03, KF-04)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#1A1008;" vertex="1" parent="lane_user">
+        <mxGeometry x="50" y="850" width="240" height="60" as="geometry" />
+      </mxCell>
+      <mxCell id="act_end" value="" style="ellipse;html=1;shape=endState;fillColor=#1A1008;strokeColor=#1A1008;" vertex="1" parent="lane_user">
+        <mxGeometry x="152" y="960" width="36" height="36" as="geometry" />
+      </mxCell>
+
+      <!-- Nodes in Lane 2: Bot & RAG -->
+      <mxCell id="act_match_faq" value="Enkripsi Pesan (KN-05) &amp; Pencocokan&#xa;Kata Kunci Basis Data FAQ" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#1A1008;" vertex="1" parent="lane_bot">
+        <mxGeometry x="60" y="230" width="260" height="55" as="geometry" />
+      </mxCell>
+      <mxCell id="act_conf_check" value="Skor Keyakinan&#xa;&gt;= 0.55?" style="rhombus;whiteSpace=wrap;html=1;fillColor=#FFFBF0;strokeColor=#8C6C16;fontStyle=1;" vertex="1" parent="lane_bot">
+        <mxGeometry x="115" y="320" width="150" height="85" as="geometry" />
+      </mxCell>
+      <mxCell id="act_gemini_faq" value="Susun Jawaban Terverifikasi +&#xa;Tahapan Solusi via Gemini AI (KN-03)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#5E7D5E;fontStyle=1;" vertex="1" parent="lane_bot">
+        <mxGeometry x="60" y="435" width="260" height="55" as="geometry" />
+      </mxCell>
+      <mxCell id="act_low_conf" value="Berikan Saran Awal &amp; Aktifkan&#xa;Rekomendasi Alih ke Petugas (KF-06)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFBF0;strokeColor=#8C6C16;" vertex="1" parent="lane_bot">
+        <mxGeometry x="60" y="560" width="260" height="55" as="geometry" />
+      </mxCell>
+
+      <!-- Nodes in Lane 3: System Classification & Ticket -->
+      <mxCell id="act_classify" value="Klasifikasi Otomatis Kategori &amp; Tingkat&#xa;Prioritas (Urgent/High/Medium/Low) (KF-07)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFBF0;strokeColor=#8C6C16;fontStyle=1;" vertex="1" parent="lane_system">
+        <mxGeometry x="55" y="560" width="270" height="60" as="geometry" />
+      </mxCell>
+      <mxCell id="act_sla" value="Tetapkan Target Waktu Tanggap&#xa;(&lt; 15 Menit untuk Urgent - KN-01) &amp;&#xa;Enkripsi Isi Laporan (AES-256)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#1A1008;" vertex="1" parent="lane_system">
+        <mxGeometry x="55" y="660" width="270" height="65" as="geometry" />
+      </mxCell>
+      <mxCell id="act_save_notif" value="Rekam TicketStatusHistory, Waktu Tanggap&#xa;Pertama, &amp; Buat Notifikasi Pelapor (KF-04)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#EDE3D6;strokeColor=#1A1008;fontStyle=1;" vertex="1" parent="lane_system">
+        <mxGeometry x="55" y="850" width="270" height="60" as="geometry" />
+      </mxCell>
+
+      <!-- Nodes in Lane 4: Officer L1 & L2 -->
+      <mxCell id="act_l1_review" value="Petugas L1 Meninjau Antrean Tiket&#xa;&amp; Konteks Mata Kuliah SPADA" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#1A1008;" vertex="1" parent="lane_officer">
+        <mxGeometry x="50" y="660" width="260" height="60" as="geometry" />
+      </mxCell>
+      <mxCell id="act_need_l2" value="Perlu Eskalasi&#xa;Server L2?" style="rhombus;whiteSpace=wrap;html=1;fillColor=#FFFBF0;strokeColor=#8C6C16;fontStyle=1;" vertex="1" parent="lane_officer">
+        <mxGeometry x="105" y="745" width="150" height="75" as="geometry" />
+      </mxCell>
+      <mxCell id="act_l2_handle" value="Tim Teknis (L2) Menangani Kendala&#xa;Server/Database &amp; Memperbarui Status" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#1A1008;" vertex="1" parent="lane_officer">
+        <mxGeometry x="50" y="850" width="260" height="60" as="geometry" />
+      </mxCell>
+
+      <!-- Edges -->
+      <mxCell id="ae1" style="edgeStyle=orthogonalEdgeStyle;html=1;strokeColor=#1A1008;" edge="1" parent="1" source="act_start" target="act_login"><mxGeometry relative="1" as="geometry" /></mxCell>
+      <mxCell id="ae2" style="edgeStyle=orthogonalEdgeStyle;html=1;strokeColor=#1A1008;" edge="1" parent="1" source="act_login" target="act_ask"><mxGeometry relative="1" as="geometry" /></mxCell>
+      <mxCell id="ae3" style="edgeStyle=orthogonalEdgeStyle;html=1;strokeColor=#1A1008;" edge="1" parent="1" source="act_ask" target="act_match_faq"><mxGeometry relative="1" as="geometry" /></mxCell>
+      <mxCell id="ae4" style="edgeStyle=orthogonalEdgeStyle;html=1;strokeColor=#1A1008;" edge="1" parent="1" source="act_match_faq" target="act_conf_check"><mxGeometry relative="1" as="geometry" /></mxCell>
+      <mxCell id="ae5" value="Ya (&gt;= 0.55)" style="edgeStyle=orthogonalEdgeStyle;html=1;strokeColor=#5E7D5E;fontStyle=1;" edge="1" parent="1" source="act_conf_check" target="act_gemini_faq"><mxGeometry relative="1" as="geometry" /></mxCell>
+      <mxCell id="ae6" value="Tidak (&lt; 0.55)" style="edgeStyle=orthogonalEdgeStyle;html=1;strokeColor=#8C6C16;fontStyle=1;" edge="1" parent="1" source="act_conf_check" target="act_low_conf"><mxGeometry relative="1" as="geometry" /></mxCell>
+      <mxCell id="ae7" style="edgeStyle=orthogonalEdgeStyle;html=1;strokeColor=#1A1008;" edge="1" parent="1" source="act_gemini_faq" target="act_eval_user"><mxGeometry relative="1" as="geometry" /></mxCell>
+      <mxCell id="ae8" value="Ya (Selesai Mandiri)" style="edgeStyle=orthogonalEdgeStyle;html=1;strokeColor=#5E7D5E;fontStyle=1;" edge="1" parent="1" source="act_eval_user" target="act_end"><mxGeometry relative="1" as="geometry" /></mxCell>
+      <mxCell id="ae9" value="Belum" style="edgeStyle=orthogonalEdgeStyle;html=1;strokeColor=#8C6C16;" edge="1" parent="1" source="act_eval_user" target="act_click_handover"><mxGeometry relative="1" as="geometry" /></mxCell>
+      <mxCell id="ae10" style="edgeStyle=orthogonalEdgeStyle;html=1;strokeColor=#8C6C16;" edge="1" parent="1" source="act_low_conf" target="act_click_handover"><mxGeometry relative="1" as="geometry" /></mxCell>
+      <mxCell id="ae11" style="edgeStyle=orthogonalEdgeStyle;html=1;strokeColor=#1A1008;" edge="1" parent="1" source="act_click_handover" target="act_classify"><mxGeometry relative="1" as="geometry" /></mxCell>
+      <mxCell id="ae12" style="edgeStyle=orthogonalEdgeStyle;html=1;strokeColor=#1A1008;" edge="1" parent="1" source="act_classify" target="act_sla"><mxGeometry relative="1" as="geometry" /></mxCell>
+      <mxCell id="ae13" style="edgeStyle=orthogonalEdgeStyle;html=1;strokeColor=#1A1008;" edge="1" parent="1" source="act_sla" target="act_l1_review"><mxGeometry relative="1" as="geometry" /></mxCell>
+      <mxCell id="ae14" style="edgeStyle=orthogonalEdgeStyle;html=1;strokeColor=#1A1008;" edge="1" parent="1" source="act_l1_review" target="act_need_l2"><mxGeometry relative="1" as="geometry" /></mxCell>
+      <mxCell id="ae15" value="Ya (Eskalasi)" style="edgeStyle=orthogonalEdgeStyle;html=1;strokeColor=#8C6C16;" edge="1" parent="1" source="act_need_l2" target="act_l2_handle"><mxGeometry relative="1" as="geometry" /></mxCell>
+      <mxCell id="ae16" value="Tidak (Selesai di L1)" style="edgeStyle=orthogonalEdgeStyle;html=1;strokeColor=#5E7D5E;" edge="1" parent="1" source="act_need_l2" target="act_save_notif"><mxGeometry relative="1" as="geometry" /></mxCell>
+      <mxCell id="ae17" style="edgeStyle=orthogonalEdgeStyle;html=1;strokeColor=#1A1008;" edge="1" parent="1" source="act_l2_handle" target="act_save_notif"><mxGeometry relative="1" as="geometry" /></mxCell>
+      <mxCell id="ae18" style="edgeStyle=orthogonalEdgeStyle;html=1;strokeColor=#1A1008;" edge="1" parent="1" source="act_save_notif" target="act_read_notif"><mxGeometry relative="1" as="geometry" /></mxCell>
+      <mxCell id="ae19" style="edgeStyle=orthogonalEdgeStyle;html=1;strokeColor=#1A1008;" edge="1" parent="1" source="act_read_notif" target="act_end"><mxGeometry relative="1" as="geometry" /></mxCell>
+    </root>
+  </mxGraphModel>
+</diagram>
+</mxfile>
