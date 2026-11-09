@@ -1,0 +1,91 @@
+@import "tailwindcss";
+
+:root {
+  /* CharmQRKarawo + Camp-Us Harmonized Design Tokens */
+  --color-bg: #f5efe7;
+  --color-bg-mid: #ede3d6;
+  --color-bg-dark: #1a1008;
+  --color-surface: #ffffff;
+  --color-surface-soft: #faf7f2;
+  --color-gold: #8c6c16;
+  --color-gold-light: #b7960c;
+  --color-gold-bright: #f1c40b;
+  --color-sage: #5e7d5e;
+  --color-crimson: #c0392b;
+  --color-text: #1a1008;
+  --color-text-muted: #6b6358;
+  --color-text-subtle: #9b9286;
+  --color-border: #e6dfd5;
+}
+
+@theme inline {
+  --color-background: var(--color-bg);
+  --color-foreground: var(--color-text);
+  --font-sans: var(--font-dm-sans), var(--font-instrument), system-ui, sans-serif;
+  --font-serif: var(--font-cormorant), Georgia, serif;
+  --font-mono: var(--font-mono), ui-monospace, monospace;
+}
+
+body {
+  background-color: var(--color-bg);
+  color: var(--color-text);
+  font-family: var(--font-dm-sans), sans-serif;
+  scroll-behavior: smooth;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+.font-cormorant {
+  font-family: var(--font-cormorant), Georgia, serif;
+}
+
+.font-instrument {
+  font-family: var(--font-instrument), var(--font-dm-sans), sans-serif;
+}
+
+.font-mono-code {
+  font-family: var(--font-mono), monospace;
+  font-variant-numeric: tabular-nums;
+}
+
+.kicker-label {
+  font-family: var(--font-dm-sans), sans-serif;
+  font-size: 0.72rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--color-gold);
+  font-weight: 600;
+}
+
+.campus-card {
+  background-color: #ffffff;
+  border-radius: 16px;
+  border: 1px solid #e6dfd5;
+  box-shadow: 0 2px 12px rgba(26, 16, 8, 0.04);
+  transition: all 0.2s ease;
+}
+
+.campus-card-soft {
+  background-color: #faf7f2;
+  border-radius: 14px;
+  border: 1px solid #e6dfd5;
+}
+
+/* Custom Subtle Scrollbar */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: #ede3d6;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #c7bba8;
+  border-radius: 3px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #8c6c16;
+}
