@@ -83,11 +83,18 @@ class ChatbotService
                 $botReplyText = $baseAnswer;
             }
         } else {
-            $botReplyText = $locale === 'en'
-                ? 'I am not sufficiently confident to provide an exact solution for your specific issue. To avoid inaccurate instructions, I recommend switching to a Human Helpdesk Officer so your report can be handled directly.'
-                : 'Maaf, saya belum memiliki informasi yang cukup spesifik untuk menjawab kendala tersebut secara akurat. Silakan gunakan tombol "Hubungi Petugas" di bawah agar laporan Anda segera ditangani langsung oleh Petugas Helpdesk SPADA.';
-            $steps = [];
-            $source = 'low_confidence_fallback';
+            $openAiReply = $this->answerOpenQuestionWithAi($cleanText, $locale);
+            if ($openAiReply) {
+                $botReplyText = $openAiReply;
+                $steps = [];
+                $source = 'gemini_open_assistant';
+            } else {
+                $botReplyText = $locale === 'en'
+                    ? 'I am not sufficiently confident to provide an exact solution for your specific issue. To avoid inaccurate instructions, I recommend switching to a Human Helpdesk Officer so your report can be handled directly.'
+                    : 'Maaf, saya belum memiliki informasi yang cukup spesifik untuk menjawab kendala tersebut secara akurat. Silakan gunakan tombol "Hubungi Petugas" di bawah agar laporan Anda segera ditangani langsung oleh Petugas Helpdesk SPADA.';
+                $steps = [];
+                $source = 'low_confidence_fallback';
+            }
         }
 
         $botMessage = ChatbotMessage::query()->create([
@@ -300,10 +307,7 @@ class ChatbotService
      */
     private function maybeEnhanceWithGemini(string $userQuestion, string $verifiedAnswer, array $steps, string $locale): ?string
     {
-        $geminiKey = env('GEMINI_API_KEY');
-        $groqKey = env('GROQ_API_KEY');
-
-        if (empty($geminiKey) && empty($groqKey)) {
+        if (app()->environment('testing')) {
             return null;
         }
 
@@ -311,6 +315,49 @@ class ChatbotService
         $prompt = $locale === 'en'
             ? "You are the official SPADA UNG Helpdesk Virtual Assistant. Answer the user's question concisely and politely in 2-3 sentences using ONLY the verified FAQ fact below. Do not invent facts.\n\nUser Question: {$userQuestion}\nVerified Fact: {$verifiedAnswer}\nSteps:\n{$stepsText}"
             : "Anda adalah Asisten Virtual Resmi Helpdesk SPADA Universitas Negeri Gorontalo. Jawab pertanyaan pengguna dengan ramah, ringkas (2-3 kalimat), dan jelas HANYA berdasarkan fakta panduan terverifikasi di bawah ini. Jangan mengarang informasi di luar panduan.\n\nPertanyaan Pengguna: {$userQuestion}\nFakta Panduan: {$verifiedAnswer}\nLangkah Penyelesaian:\n{$stepsText}";
+
+        return $this->callExternalLlm($prompt);
+    }
+
+    /**
+     * Menjawab sapaan atau pertanyaan terbuka seputar SPADA UNG menggunakan pengetahuan seluruh katalog FAQ.
+     */
+    private function answerOpenQuestionWithAi(string $userQuestion, string $locale): ?string
+    {
+        if (app()->environment('testing')) {
+            return null;
+        }
+
+        $faqs = Faq::query()->where('is_published', true)->get();
+        $faqDigest = $faqs->map(function (Faq $f) use ($locale) {
+            return '- Q: '.$f->localizedQuestion($locale)."\n  A: ".$f->localizedAnswer($locale);
+        })->implode("\n");
+
+        $prompt = $locale === 'en'
+            ? "You are the official SPADA UNG (Universitas Negeri Gorontalo Online Learning System) Helpdesk Virtual Assistant.\n"
+              ."Official SPADA UNG Knowledge Base:\n{$faqDigest}\n\n"
+              ."User message: \"{$userQuestion}\"\n\n"
+              ."Instructions:\n"
+              ."1. If the user is greeting you (e.g. hi, hello, hai, halo), greet them back warmly and mention what SPADA topics you can help with (assignment uploads, grades, password reset, online exams, course enrollment).\n"
+              ."2. If the user asks a technical question not strictly in the FAQ above, provide practical, safe initial troubleshooting advice for Moodle/SPADA in 2-4 sentences, and politely remind them they can click the 'Contact Officer' button below if the issue persists so our UPA TIK Helpdesk team can check their account/server."
+            : "Anda adalah Asisten Virtual Resmi Pusat Bantuan SPADA Universitas Negeri Gorontalo (Sistem Pembelajaran Daring berbasis Moodle yang dikelola UPA TIK UNG).\n"
+              ."Basis Pengetahuan Resmi SPADA UNG:\n{$faqDigest}\n\n"
+              ."Pesan pengguna: \"{$userQuestion}\"\n\n"
+              ."Instruksi:\n"
+              ."1. Jika pengguna menyapa (seperti hai, halo, pagi, tes), balas sapaan dengan ramah dan sebutkan topik bantuan SPADA yang siap Anda bantu (unggah tugas, nilai/gradebook, reset kata sandi, kuis/ujian daring, atau sinkronisasi kelas).\n"
+              ."2. Jika pengguna menanyakan kendala teknis umum (misalnya website lambat, error server, atau masalah khusus lainnya), berikan saran penanganan awal yang logis dan aman dalam 2-4 kalimat yang rapi, lalu arahkan pengguna bahwa mereka juga dapat menekan tombol 'Hubungi Petugas' di bawah apabila butuh pengecekan langsung oleh tim Helpdesk UPA TIK.";
+
+        return $this->callExternalLlm($prompt);
+    }
+
+    private function callExternalLlm(string $prompt): ?string
+    {
+        $geminiKey = env('GEMINI_API_KEY');
+        $groqKey = env('GROQ_API_KEY');
+
+        if (empty($geminiKey) && empty($groqKey)) {
+            return null;
+        }
 
         // 1. Prioritas Pertama: Google Gemini API
         if (! empty($geminiKey)) {
@@ -354,7 +401,11 @@ class ChatbotService
         if (! empty($groqKey)) {
             try {
                 $groqModel = env('GROQ_MODEL', 'llama-3.3-70b-versatile');
-                $response = Http::timeout(4)
+                $http = app()->environment('local', 'testing')
+                    ? Http::withoutVerifying()->timeout(6)
+                    : Http::timeout(6);
+
+                $response = $http
                     ->withToken($groqKey)
                     ->post('https://api.groq.com/openai/v1/chat/completions', [
                         'model' => $groqModel,

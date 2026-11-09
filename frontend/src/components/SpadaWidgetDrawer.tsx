@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import {
   ChatbotMessageItem,
   LocaleType,
@@ -111,6 +111,13 @@ export default function SpadaWidgetDrawer({
   const [ticketSubject, setTicketSubject] = useState("");
   const [ticketDesc, setTicketDesc] = useState("");
   const [submittingTicket, setSubmittingTicket] = useState(false);
+  const messagesEndRef = useRef<HTMLDivElement | null>(null);
+
+  useEffect(() => {
+    if (isOpen && activeTab === "chat") {
+      messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
+    }
+  }, [messages, isSendingChat, isOpen, activeTab]);
 
   if (!isOpen) return null;
 
@@ -410,6 +417,19 @@ export default function SpadaWidgetDrawer({
                 );
               })
             )}
+            {isSendingChat && (
+              <div className="flex justify-start">
+                <div className="rounded-[14px] rounded-tl-[4px] bg-[#FAF7F2] border border-[#E6DFD5] px-3.5 py-2.5 text-[#6B6358] text-[11px] flex items-center gap-2">
+                  <span className="w-2 h-2 rounded-full bg-[#8C6C16] animate-pulse" />
+                  <span>
+                    {locale === "en"
+                      ? "SPADA Virtual Assistant is typing..."
+                      : "Asisten Virtual SPADA sedang mengetik..."}
+                  </span>
+                </div>
+              </div>
+            )}
+            <div ref={messagesEndRef} />
           </div>
 
           {/* Warm Callout Bar for Handover */}

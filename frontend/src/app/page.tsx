@@ -620,8 +620,20 @@ export default function SpadaHelpdeskProductionApp() {
   // CHATBOT & TICKET HANDLERS
   // =====================================================================
   const handleSendChatMessage = async (text: string) => {
-    if (!token) return;
+    if (!token || isSendingChat) return;
     setIsSendingChat(true);
+
+    // Tampilkan gelembung pesan pengguna secara instan (Optimistic UI)
+    const tempId = -Date.now();
+    setChatMessages((prev) => [
+      ...prev,
+      {
+        id: tempId,
+        sender_type: "user",
+        message: text,
+      },
+    ]);
+
     try {
       let activeUuid = chatSessionUuid;
       if (!activeUuid) {
