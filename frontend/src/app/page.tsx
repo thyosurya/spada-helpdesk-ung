@@ -657,17 +657,18 @@ export default function SpadaHelpdeskProductionApp() {
 
       if (!activeUuid) return;
 
-      let msgRes = await apiRequest(
-        `/api/chatbot/sessions/${activeUuid}/messages`,
-        {
-          method: "POST",
-          token,
-          locale,
-          body: { message: text },
-        }
-      );
+      let msgRes = await apiRequest<{
+        session_uuid: string;
+        user_message: ChatbotMessageItem;
+        bot_reply: ChatbotMessageItem & { steps?: string[] };
+      }>(`/api/chatbot/sessions/${activeUuid}/messages`, {
+        method: "POST",
+        token,
+        locale,
+        body: { message: text },
+      });
 
-      if (msgRes.status === 422) {
+      if (msgRes.status === 422 || msgRes.status === 404) {
         const freshRes = await apiRequest<{ session_uuid: string }>(
           "/api/chatbot/sessions",
           {
@@ -684,19 +685,34 @@ export default function SpadaHelpdeskProductionApp() {
         if (freshRes.ok && freshRes.body.data?.session_uuid) {
           activeUuid = freshRes.body.data.session_uuid;
           setChatSessionUuid(activeUuid);
-          msgRes = await apiRequest(
-            `/api/chatbot/sessions/${activeUuid}/messages`,
-            {
-              method: "POST",
-              token,
-              locale,
-              body: { message: text },
-            }
-          );
+          msgRes = await apiRequest<{
+            session_uuid: string;
+            user_message: ChatbotMessageItem;
+            bot_reply: ChatbotMessageItem & { steps?: string[] };
+          }>(`/api/chatbot/sessions/${activeUuid}/messages`, {
+            method: "POST",
+            token,
+            locale,
+            body: { message: text },
+          });
         }
       }
 
-      if (msgRes.ok && activeUuid) {
+      if (msgRes.ok && msgRes.body.data?.bot_reply) {
+        const reply = msgRes.body.data.bot_reply;
+        const userMsg = msgRes.body.data.user_message;
+        setChatMessages((prev) => [
+          ...prev.filter((m) => m.id !== tempId),
+          userMsg,
+          {
+            ...reply,
+            metadata: {
+              ...(reply.metadata || {}),
+              steps: reply.steps || reply.metadata?.steps || [],
+            },
+          },
+        ]);
+      } else if (msgRes.ok && activeUuid) {
         await loadChatMessages(activeUuid, token, locale);
       } else if (msgRes.body.message) {
         notifyBanner(msgRes.body.message);

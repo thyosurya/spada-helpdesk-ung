@@ -93,28 +93,34 @@ class ChatbotController extends Controller
 
         $session = ChatbotSession::query()
             ->where('session_uuid', $sessionUuid)
-            ->firstOrFail();
+            ->first();
+
+        if (! $session) {
+            $session = ChatbotSession::query()->create([
+                'session_uuid' => $sessionUuid,
+                'user_id' => $user->id,
+                'spada_page_context' => '/my/courses.php',
+                'spada_course_name' => 'SPADA UNG',
+                'locale' => $locale,
+                'status' => ChatbotSession::STATUS_ACTIVE,
+            ]);
+        }
 
         if ($session->user_id !== $user->id && ! $user->canViewAllTickets()) {
             return response()->json([
                 'success' => false,
                 'message' => $locale === 'en'
-                    ? 'Forbidden: You may only access your own chat session (KN-05).'
-                    : 'Akses ditolak: Anda hanya dapat mengakses sesi obrolan milik sendiri (KN-05).',
+                    ? 'Forbidden: You may only access your own chat session.'
+                    : 'Akses ditolak: Anda hanya dapat mengakses sesi obrolan milik sendiri.',
             ], 403);
         }
 
         if ($session->status !== ChatbotSession::STATUS_ACTIVE) {
-            return response()->json([
-                'success' => false,
-                'message' => $locale === 'en'
-                    ? 'This chat session has already been handed over or closed.'
-                    : 'Sesi percakapan ini sudah dialihkan ke tiket petugas atau ditutup.',
-            ], 422);
+            $session->update(['status' => ChatbotSession::STATUS_ACTIVE]);
         }
 
         $validated = $request->validate([
-            'message' => ['required', 'string', 'min:2', 'max:2000'],
+            'message' => ['required', 'string', 'min:1', 'max:2000'],
         ]);
 
         $result = $this->chatbotService->processUserMessage($session, $validated['message'], $locale);
