@@ -350,3 +350,4 @@ SELECT role, COUNT(*) AS jumlah FROM users GROUP BY role;
 
 -- CATATAN: kolom *_encrypted (isi tiket, balasan, pesan chatbot) tersimpan
 -- terenkripsi, jadi tidak terbaca lewat SQL; gunakan Eloquent/API untuk dekripsi.
+

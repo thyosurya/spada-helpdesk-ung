@@ -87,6 +87,11 @@ Route::middleware('auth:sanctum')->group(function () {
         Route::get('/analytics/dashboard', [AnalyticsAndConfigController::class, 'dashboard']);
     });
 
+    // Riwayat interaksi mahasiswa terhadap Chatbot & detail transkrip (Khusus Petugas L1 & Admin L2)
+    Route::middleware('rbac:view_all_tickets')->group(function () {
+        Route::get('/analytics/chatbot-interactions', [AnalyticsAndConfigController::class, 'chatbotInteractions']);
+    });
+
     // Tabel 2.23: Mengatur Konfigurasi SLA dan Sistem (Khusus Admin L2)
     Route::middleware('rbac:manage_system_config')->group(function () {
         Route::get('/system/settings', [AnalyticsAndConfigController::class, 'getSettings']);

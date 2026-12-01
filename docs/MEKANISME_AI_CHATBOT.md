@@ -129,3 +129,4 @@ Pengaturan operasional asisten virtual dapat diubah sewaktu-waktu oleh **Admin L
 - **KN-04**: Layanan mandiri asisten virtual beroperasi penuh 24 jam nonstop (termasuk di luar jam kerja kampus).
 - **KN-05**: Seluruh pesan terenkripsi AES-256 demi kerahasiaan data pribadi civitas akademika.
 - **KN-06**: Mendukung antarmuka dan konten dwibahasa (Bahasa Indonesia & Bahasa Inggris).
+

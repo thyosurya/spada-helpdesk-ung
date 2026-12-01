@@ -10,6 +10,7 @@ import {
   FaqItem,
   LocaleType,
   OperationalStatus,
+  StudentChatbotSessionHistoryItem,
   SystemSettingItem,
   TicketCategory,
   TicketItem,
@@ -17,9 +18,11 @@ import {
   UserProfile,
 } from "@/lib/types";
 import SpadaWidgetDrawer from "@/components/SpadaWidgetDrawer";
+import ChatbotTrendsAnalytics from "@/components/ChatbotTrendsAnalytics";
+import StudentChatbotHistoryPanel from "@/components/StudentChatbotHistoryPanel";
 
 type CivitasTabType = "faq" | "tickets" | "create";
-type OfficerTabType = "queue" | "faq" | "analytics" | "settings";
+type OfficerTabType = "queue" | "chatbot" | "faq" | "analytics" | "settings";
 
 const SPADA_COURSE_OPTIONS = [
   {
@@ -113,6 +116,16 @@ export default function SpadaHelpdeskProductionApp() {
   // Analytics & System Config States (L1, L2, Pimpinan)
   const [analyticsData, setAnalyticsData] =
     useState<AnalyticsDashboardData | null>(null);
+  const [trendDays, setTrendDays] = useState<number>(7);
+  const [chatbotInteractions, setChatbotInteractions] = useState<
+    StudentChatbotSessionHistoryItem[]
+  >([]);
+  const [isLoadingChatbotHistory, setIsLoadingChatbotHistory] =
+    useState<boolean>(false);
+  const [chatHistorySearch, setChatHistorySearch] = useState<string>("");
+  const [chatHistoryStatus, setChatHistoryStatus] = useState<string>("");
+  const [chatHistoryFeedback, setChatHistoryFeedback] = useState<string>("");
+  const [chatHistoryKeyword, setChatHistoryKeyword] = useState<string>("");
   const [systemSettings, setSystemSettings] = useState<SystemSettingItem[]>([]);
   const [settingEdits, setSettingEdits] = useState<Record<string, string>>({});
 
@@ -384,13 +397,55 @@ export default function SpadaHelpdeskProductionApp() {
   );
 
   const loadAnalytics = useCallback(
-    async (activeToken: string, activeLocale: LocaleType) => {
+    async (
+      activeToken: string,
+      activeLocale: LocaleType,
+      daysOverride?: number
+    ) => {
+      const days = daysOverride ?? trendDays;
       const res = await apiRequest<AnalyticsDashboardData>(
-        "/api/analytics/dashboard",
+        `/api/analytics/dashboard?days=${days}`,
         { token: activeToken, locale: activeLocale }
       );
       if (res.ok && res.body.data) {
         setAnalyticsData(res.body.data);
+      }
+    },
+    [trendDays]
+  );
+
+  const loadChatbotInteractions = useCallback(
+    async (
+      activeToken: string,
+      activeLocale: LocaleType,
+      filters?: {
+        search?: string;
+        keyword?: string;
+        status?: string;
+        feedback?: string;
+      }
+    ) => {
+      setIsLoadingChatbotHistory(true);
+      try {
+        const params = new URLSearchParams();
+        if (filters?.search) params.set("search", filters.search);
+        if (filters?.keyword) params.set("keyword", filters.keyword);
+        if (filters?.status) params.set("status", filters.status);
+        if (filters?.feedback) params.set("feedback", filters.feedback);
+        const q = params.toString() ? `?${params.toString()}` : "";
+
+        const res = await apiRequest<{
+          sessions: StudentChatbotSessionHistoryItem[];
+          total: number;
+        }>(`/api/analytics/chatbot-interactions${q}`, {
+          token: activeToken,
+          locale: activeLocale,
+        });
+        if (res.ok && Array.isArray(res.body.data?.sessions)) {
+          setChatbotInteractions(res.body.data.sessions);
+        }
+      } finally {
+        setIsLoadingChatbotHistory(false);
       }
     },
     []
@@ -435,6 +490,7 @@ export default function SpadaHelpdeskProductionApp() {
           ),
           loadTicketsList(activeToken, activeLocale),
           loadAnalytics(activeToken, activeLocale),
+          loadChatbotInteractions(activeToken, activeLocale),
         ]);
         if (user.role === "admin_l2") {
           await loadSystemSettings(activeToken, activeLocale);
@@ -457,6 +513,7 @@ export default function SpadaHelpdeskProductionApp() {
       currentCourse.courseName,
       currentCourse.pageUrl,
       loadAnalytics,
+      loadChatbotInteractions,
       loadFaqsAndCategories,
       loadNotifications,
       loadSystemSettings,
@@ -500,10 +557,13 @@ export default function SpadaHelpdeskProductionApp() {
   }, [hydrateAuthenticatedWorkspace, loadPublicStatus]);
 
   // Live classification preview when typing a new ticket
+  const isClassificationReady =
+    formSubject.trim().length >= 3 && formDescription.trim().length >= 5;
+  const effectivePreviewResult = isClassificationReady ? previewResult : null;
+
   useEffect(() => {
     if (!token || !currentUser || currentUser.role === "pimpinan") return;
-    if (formSubject.trim().length < 3 || formDescription.trim().length < 5) {
-      setPreviewResult(null);
+    if (!isClassificationReady) {
       return;
     }
 
@@ -527,7 +587,46 @@ export default function SpadaHelpdeskProductionApp() {
     }, 300);
 
     return () => clearTimeout(timer);
-  }, [formSubject, formDescription, formCategoryId, token, locale, currentUser]);
+  }, [
+    isClassificationReady,
+    formSubject,
+    formDescription,
+    formCategoryId,
+    token,
+    locale,
+    currentUser,
+  ]);
+
+  // Refresh riwayat interaksi chatbot ketika filter Admin diubah
+  useEffect(() => {
+    if (
+      !token ||
+      !currentUser ||
+      (currentUser.role !== "petugas_l1" && currentUser.role !== "admin_l2")
+    ) {
+      return;
+    }
+
+    const timer = setTimeout(() => {
+      loadChatbotInteractions(token, locale, {
+        search: chatHistorySearch,
+        keyword: chatHistoryKeyword,
+        status: chatHistoryStatus,
+        feedback: chatHistoryFeedback,
+      });
+    }, 250);
+
+    return () => clearTimeout(timer);
+  }, [
+    token,
+    currentUser,
+    locale,
+    chatHistorySearch,
+    chatHistoryKeyword,
+    chatHistoryStatus,
+    chatHistoryFeedback,
+    loadChatbotInteractions,
+  ]);
 
   // =====================================================================
   // AUTHENTICATION HANDLERS
@@ -599,6 +698,17 @@ export default function SpadaHelpdeskProductionApp() {
     setOfficerSelectedTicket(null);
     setTicketList([]);
     setAnalyticsData(null);
+    setChatbotInteractions([]);
+    setChatHistorySearch("");
+    setChatHistoryKeyword("");
+    setChatHistoryStatus("");
+    setChatHistoryFeedback("");
+  };
+
+  const handleChangeTrendDays = async (days: number) => {
+    setTrendDays(days);
+    if (!token) return;
+    await loadAnalytics(token, locale, days);
   };
 
   const handleSwitchLanguage = async (nextLocale: LocaleType) => {
@@ -2131,7 +2241,7 @@ export default function SpadaHelpdeskProductionApp() {
                   <span className="kicker-label">
                     {t.previewClassificationTitle}
                   </span>
-                  {!previewResult ? (
+                  {!effectivePreviewResult ? (
                     <p className="text-xs text-[#6B6358] leading-relaxed">
                       {locale === "en"
                         ? "Start typing your issue subject and description on the left. The system will automatically determine the appropriate category, priority level, and target response time."
@@ -2146,10 +2256,10 @@ export default function SpadaHelpdeskProductionApp() {
                             : "Kategori Layanan"}
                         </div>
                         <div className="font-semibold text-sm text-[#1A1008]">
-                          {previewResult.detected_category
+                          {effectivePreviewResult.detected_category
                             ? locale === "en"
-                              ? previewResult.detected_category.name_en
-                              : previewResult.detected_category.name_id
+                              ? effectivePreviewResult.detected_category.name_en
+                              : effectivePreviewResult.detected_category.name_id
                             : "-"}
                         </div>
                       </div>
@@ -2164,10 +2274,10 @@ export default function SpadaHelpdeskProductionApp() {
                           <div>
                             <span
                               className={`inline-block text-xs font-instrument font-bold uppercase px-2.5 py-0.5 rounded-full border ${priorityTagStyle(
-                                previewResult.priority
+                                effectivePreviewResult.priority
                               )}`}
                             >
-                              {translatePriority(previewResult.priority)}
+                              {translatePriority(effectivePreviewResult.priority)}
                             </span>
                           </div>
                         </div>
@@ -2179,14 +2289,14 @@ export default function SpadaHelpdeskProductionApp() {
                               : "Target Waktu Tanggap"}
                           </div>
                           <div className="font-cormorant text-xl font-bold text-[#8C6C16]">
-                            &lt; {previewResult.sla_target_minutes}{" "}
+                            &lt; {effectivePreviewResult.sla_target_minutes}{" "}
                             {locale === "en" ? "mins" : "menit"}
                           </div>
                         </div>
                       </div>
 
                       <div className="p-3 rounded-[10px] bg-[#FFFBF0] border border-[#F5E8C0] text-[11px] text-[#7A6020]">
-                        {previewResult.priority_reason}
+                        {effectivePreviewResult.priority_reason}
                       </div>
                     </div>
                   )}
@@ -2229,6 +2339,28 @@ export default function SpadaHelpdeskProductionApp() {
                 >
                   {locale === "en" ? "Ticket Queue" : "Antrean Tiket"} (
                   {ticketList.length})
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setOfficerTab("chatbot");
+                    loadAnalytics(token, locale);
+                    loadChatbotInteractions(token, locale, {
+                      search: chatHistorySearch,
+                      keyword: chatHistoryKeyword,
+                      status: chatHistoryStatus,
+                      feedback: chatHistoryFeedback,
+                    });
+                  }}
+                  className={`px-4 py-2 rounded-[10px] text-xs font-semibold border transition ${
+                    officerTab === "chatbot"
+                      ? "bg-[#1A1008] text-[#F5EFE7] border-[#1A1008]"
+                      : "bg-[#FAF7F2] text-[#5B5346] border-[#E6DFD5]"
+                  }`}
+                >
+                  {locale === "en"
+                    ? "Chatbot Trends & History"
+                    : "Tren & Riwayat Chatbot"}
                 </button>
                 <button
                   type="button"
@@ -2316,6 +2448,67 @@ export default function SpadaHelpdeskProductionApp() {
                     </span>
                   </div>
                 </div>
+              </div>
+            )}
+
+            {/* Instant Chatbot Query Trend & Word Cloud Spotlight Strip */}
+            {analyticsData?.chatbot_query_trends && (
+              <div className="p-4 rounded-[14px] bg-[#FAF7F2] border border-[#E6DFD5] flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+                <div className="space-y-1.5">
+                  <div className="flex flex-wrap items-center gap-2">
+                    <span className="inline-flex items-center gap-1.5 bg-[#EDE3D6] rounded-full px-2.5 py-0.5 text-[10px] font-instrument font-semibold uppercase tracking-wider text-[#1A1008]">
+                      <span className="w-1.5 h-1.5 rounded-full bg-[#5E7D5E]" />
+                      {locale === "en"
+                        ? "Live Chatbot Query Trend"
+                        : "Sorotan Tren Query Chatbot"}
+                    </span>
+                    <span className="font-mono-code text-[11px] text-[#6B6358]">
+                      {
+                        analyticsData.chatbot_query_trends.summary
+                          .total_user_queries
+                      }{" "}
+                      query •{" "}
+                      {
+                        analyticsData.chatbot_query_trends.summary
+                          .interactive_sessions
+                      }{" "}
+                      sesi
+                    </span>
+                  </div>
+                  <div className="flex flex-wrap items-center gap-1.5 pt-0.5">
+                    <span className="text-[11px] text-[#6B6358] mr-1">
+                      {locale === "en" ? "Top Keywords:" : "Kata Kunci Populer:"}
+                    </span>
+                    {analyticsData.chatbot_query_trends.word_cloud
+                      .slice(0, 6)
+                      .map((tag) => (
+                        <button
+                          key={tag.text}
+                          type="button"
+                          onClick={() => {
+                            setChatHistoryKeyword(tag.text);
+                            setOfficerTab("chatbot");
+                          }}
+                          className="px-2.5 py-0.5 rounded-full bg-white border border-[#E6DFD5] hover:border-[#8C6C16] text-[11px] font-instrument font-medium text-[#1A1008] transition"
+                        >
+                          {tag.text}{" "}
+                          <span className="font-mono-code text-[10px] text-[#8C6C16]">
+                            {tag.count}
+                          </span>
+                        </button>
+                      ))}
+                  </div>
+                </div>
+
+                <button
+                  type="button"
+                  onClick={() => setOfficerTab("chatbot")}
+                  className="shrink-0 px-4 py-2 rounded-[10px] bg-[#1A1008] hover:bg-[#8C6C16] text-[#F5EFE7] font-instrument text-xs font-semibold transition"
+                >
+                  {locale === "en"
+                    ? "Open Word Cloud & History →"
+                    : "Lihat Word Cloud & Riwayat Mahasiswa →"}
+                </button>
               </div>
             )}
           </section>
@@ -2723,9 +2916,57 @@ export default function SpadaHelpdeskProductionApp() {
             </section>
           )}
 
+          {/* OFFICER TAB: CHATBOT QUERY TRENDS, WORD CLOUD & STUDENT HISTORY */}
+          {officerTab === "chatbot" && (
+            <section className="space-y-6">
+              {analyticsData?.chatbot_query_trends && (
+                <ChatbotTrendsAnalytics
+                  locale={locale}
+                  trends={analyticsData.chatbot_query_trends}
+                  trendDays={trendDays}
+                  onChangeTrendDays={handleChangeTrendDays}
+                  selectedKeyword={chatHistoryKeyword}
+                  onSelectKeyword={(kw) => setChatHistoryKeyword(kw)}
+                />
+              )}
+
+              <StudentChatbotHistoryPanel
+                locale={locale}
+                sessions={chatbotInteractions}
+                isLoading={isLoadingChatbotHistory}
+                searchQuery={chatHistorySearch}
+                onSearchChange={setChatHistorySearch}
+                statusFilter={chatHistoryStatus}
+                onStatusFilterChange={setChatHistoryStatus}
+                feedbackFilter={chatHistoryFeedback}
+                onFeedbackFilterChange={setChatHistoryFeedback}
+                selectedKeyword={chatHistoryKeyword}
+                onClearKeyword={() => setChatHistoryKeyword("")}
+                onOpenTicket={async (ticketNumber) => {
+                  await fetchTicketDetail(ticketNumber, token, locale, true);
+                  setOfficerTab("queue");
+                }}
+              />
+            </section>
+          )}
+
           {/* OFFICER TAB 3: ANALYTICS */}
           {officerTab === "analytics" && analyticsData && (
             <section className="space-y-6">
+              {analyticsData.chatbot_query_trends && (
+                <ChatbotTrendsAnalytics
+                  locale={locale}
+                  trends={analyticsData.chatbot_query_trends}
+                  trendDays={trendDays}
+                  onChangeTrendDays={handleChangeTrendDays}
+                  selectedKeyword={chatHistoryKeyword}
+                  onSelectKeyword={(kw) => {
+                    setChatHistoryKeyword(kw);
+                    setOfficerTab("chatbot");
+                  }}
+                />
+              )}
+
               <div className="campus-card p-6 bg-white space-y-4">
                 <span className="kicker-label">Distribusi Kategori Laporan</span>
                 <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
@@ -2864,6 +3105,16 @@ export default function SpadaHelpdeskProductionApp() {
 
           {analyticsData && (
             <>
+              {/* Chatbot Query Trends & Word Cloud (Aggregated / Anonymized) */}
+              {analyticsData.chatbot_query_trends && (
+                <ChatbotTrendsAnalytics
+                  locale={locale}
+                  trends={analyticsData.chatbot_query_trends}
+                  trendDays={trendDays}
+                  onChangeTrendDays={handleChangeTrendDays}
+                />
+              )}
+
               {/* Category Distribution */}
               <section className="campus-card p-6 sm:p-8 bg-white space-y-4">
                 <span className="kicker-label">

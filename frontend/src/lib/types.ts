@@ -197,6 +197,116 @@ export interface TicketNotificationItem {
   created_at: string;
 }
 
+export interface ChatbotWordCloudItem {
+  text: string;
+  count: number;
+  weight: number;
+  tier: number;
+  tone: "urgent" | "high" | "medium" | "general";
+  share_percent: number;
+}
+
+export interface ChatbotTopicTrendItem {
+  topic_slug: string;
+  topic_title: string;
+  category_name: string;
+  query_count: number;
+  share_percent: number;
+  avg_confidence: number | null;
+  handover_count: number;
+}
+
+export interface ChatbotTopQueryItem {
+  query_text: string;
+  count: number;
+  share_percent: number;
+  matched_topic: string;
+  category_name: string;
+  avg_confidence: number | null;
+  handover_suggested_count: number;
+  last_asked_at: string | null;
+}
+
+export interface ChatbotDailyTrendItem {
+  date: string;
+  label: string;
+  queries_count: number;
+  sessions_count: number;
+  handover_count: number;
+  resolved_count: number;
+}
+
+export interface ChatbotQueryTrendsData {
+  summary: {
+    total_sessions: number;
+    interactive_sessions: number;
+    total_user_queries: number;
+    unique_users_count: number;
+    active_sessions_count: number;
+    resolved_by_bot_count: number;
+    handed_over_count: number;
+    bot_resolution_rate_percent: number;
+    handover_rate_percent: number;
+    average_confidence_score: number | null;
+    helpful_feedback_count: number;
+    not_helpful_feedback_count: number;
+  };
+  top_topics: ChatbotTopicTrendItem[];
+  top_queries: ChatbotTopQueryItem[];
+  daily_trend: ChatbotDailyTrendItem[];
+  word_cloud: ChatbotWordCloudItem[];
+}
+
+export interface StudentChatbotMessageDetail {
+  id: number;
+  sender_type: "user" | "bot" | "system";
+  message: string;
+  confidence_score: number | null;
+  suggest_handover: boolean;
+  is_helpful: boolean | null;
+  matched_faq_question: string | null;
+  category_name: string | null;
+  source: string | null;
+  steps: string[];
+  created_at: string | null;
+}
+
+export interface StudentChatbotSessionHistoryItem {
+  id: number;
+  session_uuid: string;
+  status: "active" | "resolved_by_bot" | "handed_over_to_ticket" | "closed";
+  locale: string;
+  spada_page_context: string | null;
+  spada_course_name: string | null;
+  last_confidence_score: number | null;
+  handed_over_at: string | null;
+  created_at: string | null;
+  last_interaction_at: string | null;
+  student: {
+    id: number;
+    identity_number: string;
+    name: string;
+    role: string;
+    faculty: string | null;
+    study_program: string | null;
+  } | null;
+  escalated_ticket: {
+    ticket_number: string;
+    status: string;
+    priority: string;
+    support_tier: string;
+  } | null;
+  user_queries_count: number;
+  total_messages_count: number;
+  helpful_count: number;
+  not_helpful_count: number;
+  first_query_preview: string | null;
+  last_query_preview: string | null;
+  matched_topics: string[];
+  keywords_detected: string[];
+  messages: StudentChatbotMessageDetail[];
+}
+
 export interface AnalyticsDashboardData {
   summary: {
     total_tickets: number;
@@ -217,6 +327,7 @@ export interface AnalyticsDashboardData {
     handed_over_to_officer_count: number;
     total_published_faqs: number;
   };
+  chatbot_query_trends?: ChatbotQueryTrendsData;
   tickets_by_status: Record<string, number>;
   tickets_by_priority: Record<string, number>;
   tickets_by_category: Array<{

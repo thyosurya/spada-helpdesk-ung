@@ -9,6 +9,7 @@ use App\Models\SystemSetting;
 use App\Models\Ticket;
 use App\Models\TicketCategory;
 use App\Models\User;
+use App\Services\ChatbotAnalyticsService;
 use App\Services\OperationalHoursService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -17,6 +18,7 @@ class AnalyticsAndConfigController extends Controller
 {
     public function __construct(
         private readonly OperationalHoursService $operationalHoursService,
+        private readonly ChatbotAnalyticsService $chatbotAnalyticsService,
     ) {}
 
     /**
@@ -90,6 +92,9 @@ class AnalyticsAndConfigController extends Controller
             ->map(fn (Ticket $t) => $t->toAnonymizedArray($locale))
             ->values();
 
+        $days = (int) $request->query('days', 7);
+        $chatbotQueryTrends = $this->chatbotAnalyticsService->getQueryTrends($locale, $days);
+
         return response()->json([
             'success' => true,
             'requirement_trace' => ['Tabel-2.23', 'KN-05', 'KN-01', 'KF-03', 'KF-05', 'KF-06', 'KF-07'],
@@ -123,11 +128,29 @@ class AnalyticsAndConfigController extends Controller
                     'handed_over_to_officer_count' => $handedOverSessions,
                     'total_published_faqs' => Faq::query()->where('is_published', true)->count(),
                 ],
+                'chatbot_query_trends' => $chatbotQueryTrends,
                 'tickets_by_status' => $byStatus,
                 'tickets_by_priority' => $byPriority,
                 'tickets_by_category' => $byCategory,
                 'anonymized_recent_tickets' => $anonymizedRecentTickets,
             ],
+        ]);
+    }
+
+    /**
+     * Riwayat interaksi mahasiswa/dosen dengan AI Chatbot beserta transkrip lengkap.
+     * Khusus Petugas Helpdesk L1 & Admin L2 (canViewAllTickets / Tabel 2.23).
+     */
+    public function chatbotInteractions(Request $request): JsonResponse
+    {
+        $locale = app()->getLocale();
+        $filters = $request->only(['search', 'keyword', 'status', 'feedback', 'role']);
+        $result = $this->chatbotAnalyticsService->getStudentChatbotInteractions($filters, $locale);
+
+        return response()->json([
+            'success' => true,
+            'requirement_trace' => ['KF-05', 'KF-06', 'KN-03', 'Tabel-2.23'],
+            'data' => $result,
         ]);
     }
 
@@ -187,4 +210,3 @@ class AnalyticsAndConfigController extends Controller
         ]);
     }
 }
-

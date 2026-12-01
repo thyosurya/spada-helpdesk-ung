@@ -2,6 +2,8 @@
 
 namespace Database\Seeders;
 
+use App\Models\ChatbotMessage;
+use App\Models\ChatbotSession;
 use App\Models\Faq;
 use App\Models\SystemSetting;
 use App\Models\Ticket;
@@ -13,6 +15,7 @@ use App\Models\User;
 use Carbon\Carbon;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Str;
 
 class DatabaseSeeder extends Seeder
 {
@@ -52,7 +55,7 @@ class DatabaseSeeder extends Seeder
             ]
         );
 
-        User::query()->updateOrCreate(
+        $nurul = User::query()->updateOrCreate(
             ['identity_number' => '531424097'],
             [
                 'name' => 'Nurul Fadhilah Gobel',
@@ -66,7 +69,7 @@ class DatabaseSeeder extends Seeder
             ]
         );
 
-        User::query()->updateOrCreate(
+        $radithyo = User::query()->updateOrCreate(
             ['identity_number' => '531424113'],
             [
                 'name' => 'Moh. Radithyo Surya Martuah',
@@ -80,7 +83,7 @@ class DatabaseSeeder extends Seeder
             ]
         );
 
-        User::query()->updateOrCreate(
+        $yusuf = User::query()->updateOrCreate(
             ['identity_number' => '531424114'],
             [
                 'name' => 'Muhammad Yusuf DJ Hasiru',
@@ -482,8 +485,9 @@ class DatabaseSeeder extends Seeder
             ],
         ];
 
+        $faqMap = [];
         foreach ($faqsData as $faqData) {
-            Faq::query()->updateOrCreate(
+            $faqMap[$faqData['slug']] = Faq::query()->updateOrCreate(
                 ['slug' => $faqData['slug']],
                 array_merge($faqData, [
                     'is_published' => true,
@@ -610,6 +614,252 @@ class DatabaseSeeder extends Seeder
                 'note' => 'Sinkronisasi visibilitas Gradebook telah diperbarui bersama dosen pengampu.',
                 'created_at' => $t2Resolved,
             ]);
+        }
+
+        // 6. Seed Riwayat Interaksi Mahasiswa & Dosen terhadap AI Chatbot (untuk Trend Query & Word Cloud)
+        if (ChatbotSession::query()->where('status', ChatbotSession::STATUS_RESOLVED_BY_BOT)->count() === 0) {
+            $ticketSpd1 = Ticket::query()->where('ticket_number', 'SPD-2026-0001')->first();
+            $ticketSpd1AlreadyLinked = $ticketSpd1
+                ? ChatbotSession::query()->where('escalated_ticket_id', $ticketSpd1->id)->exists()
+                : false;
+
+            $sampleConversations = [
+                [
+                    'user' => $said,
+                    'page' => '/mod/quiz/view.php?id=882',
+                    'course' => 'IF-4021 Implementasi dan Pengujian Perangkat Lunak (IPPL) - Kelas A',
+                    'status' => $ticketSpd1AlreadyLinked ? ChatbotSession::STATUS_CLOSED : ChatbotSession::STATUS_HANDED_OVER,
+                    'confidence' => 0.91,
+                    'ticket_id' => $ticketSpd1AlreadyLinked ? null : $ticketSpd1?->id,
+                    'offset_minutes' => 45,
+                    'turns' => [
+                        [
+                            'user' => 'Kak, kuis UTS mata kuliah IPPL tiba-tiba terkunci saat ujian sedang berlangsung karena koneksi terputus',
+                            'bot' => 'Jawaban kuis di SPADA tersimpan otomatis (auto-save). Segera muat ulang halaman dan klik Continue the last attempt jika waktu ujian masih tersedia.',
+                            'faq_slug' => 'kendala-kuis-dan-ujian-daring',
+                            'confidence' => 0.91,
+                            'handover' => false,
+                            'helpful' => false,
+                            'source' => 'faq_verified_gemini_hybrid',
+                        ],
+                        [
+                            'user' => 'Sudah saya refresh tetap terkunci, tolong hubungi petugas segera karena waktu ujian tinggal 30 menit',
+                            'bot' => 'Baik, Anda meminta terhubung langsung dengan petugas Helpdesk. Klik Hubungi Petugas agar attempt kuis UTS Anda segera dibuka kembali.',
+                            'faq_slug' => null,
+                            'confidence' => 0.88,
+                            'handover' => true,
+                            'helpful' => null,
+                            'source' => 'handover_intent',
+                        ],
+                    ],
+                ],
+                [
+                    'user' => $nazwa,
+                    'page' => '/mod/assign/view.php?id=441',
+                    'course' => 'IF-4021 Implementasi dan Pengujian Perangkat Lunak (Kelas A)',
+                    'status' => ChatbotSession::STATUS_RESOLVED_BY_BOT,
+                    'confidence' => 0.93,
+                    'ticket_id' => null,
+                    'offset_minutes' => 1320,
+                    'turns' => [
+                        [
+                            'user' => 'Bagaimana cara mengatasi gagal upload tugas karena ukuran file pdf terlalu besar?',
+                            'bot' => 'Jika ukuran file melebihi batas maksimum mata kuliah (5 MB–20 MB), kompres dokumen PDF terlebih dahulu atau unggah ke Google Drive UNG lalu lampirkan tautannya.',
+                            'faq_slug' => 'cara-mengatasi-gagal-unggah-tugas',
+                            'confidence' => 0.93,
+                            'handover' => false,
+                            'helpful' => true,
+                            'source' => 'faq_verified_gemini_hybrid',
+                        ],
+                        [
+                            'user' => 'Setelah simpan perubahan apakah harus klik tombol submit tugas lagi?',
+                            'bot' => 'Ya, setelah klik Save changes pastikan Anda menekan tombol Submit assignment hingga status berubah menjadi Submitted for grading.',
+                            'faq_slug' => 'cara-mengatasi-gagal-unggah-tugas',
+                            'confidence' => 0.85,
+                            'handover' => false,
+                            'helpful' => true,
+                            'source' => 'faq_verified_gemini_hybrid',
+                        ],
+                    ],
+                ],
+                [
+                    'user' => $nurul,
+                    'page' => '/grade/report/user/index.php?id=102',
+                    'course' => 'SI-3204 Rekayasa Perangkat Lunak — Buku Nilai (Gradebook)',
+                    'status' => ChatbotSession::STATUS_RESOLVED_BY_BOT,
+                    'confidence' => 0.89,
+                    'ticket_id' => null,
+                    'offset_minutes' => 2700,
+                    'turns' => [
+                        [
+                            'user' => 'Mengapa nilai tugas besar dan feedback dosen belum tampil di gradebook SPADA?',
+                            'bot' => 'Nilai atau feedback belum tampil dapat terjadi bila dosen masih menilai soal esai manual atau visibilitas Gradebook masih disembunyikan sementara.',
+                            'faq_slug' => 'nilai-atau-feedback-dosen-tidak-tampil',
+                            'confidence' => 0.89,
+                            'handover' => false,
+                            'helpful' => true,
+                            'source' => 'faq_verified_gemini_hybrid',
+                        ],
+                    ],
+                ],
+                [
+                    'user' => $radithyo,
+                    'page' => '/course/view.php?id=205',
+                    'course' => 'TI-2108 Basis Data Lanjut (Kelas B)',
+                    'status' => ChatbotSession::STATUS_RESOLVED_BY_BOT,
+                    'confidence' => 0.87,
+                    'ticket_id' => null,
+                    'offset_minutes' => 3120,
+                    'turns' => [
+                        [
+                            'user' => 'Kenapa saat buka kursus selalu mental ke halaman login dan muncul Anda sudah login?',
+                            'bot' => 'Masalah mental ke halaman login disebabkan oleh bentrok cookie sesi Moodle. Bersihkan cookie browser untuk spada.ung.ac.id atau gunakan mode Incognito.',
+                            'faq_slug' => 'mengatasi-sesi-logout-atau-mental-ke-halaman-login',
+                            'confidence' => 0.87,
+                            'handover' => false,
+                            'helpful' => true,
+                            'source' => 'faq_verified_gemini_hybrid',
+                        ],
+                    ],
+                ],
+                [
+                    'user' => $yusuf,
+                    'page' => '/login/index.php',
+                    'course' => 'Portal SPADA UNG',
+                    'status' => ChatbotSession::STATUS_RESOLVED_BY_BOT,
+                    'confidence' => 0.90,
+                    'ticket_id' => null,
+                    'offset_minutes' => 4200,
+                    'turns' => [
+                        [
+                            'user' => 'Saya lupa password akun SPADA, bagaimana prosedur reset kata sandi?',
+                            'bot' => 'Anda dapat reset kata sandi mandiri melalui tautan Forgotten your username or password di halaman login menggunakan NIM dan email resmi UNG.',
+                            'faq_slug' => 'lupa-dan-reset-password-spada',
+                            'confidence' => 0.90,
+                            'handover' => false,
+                            'helpful' => true,
+                            'source' => 'faq_verified_gemini_hybrid',
+                        ],
+                    ],
+                ],
+                [
+                    'user' => $said,
+                    'page' => '/my/courses.php',
+                    'course' => 'Dashboard Kursus SPADA UNG',
+                    'status' => ChatbotSession::STATUS_RESOLVED_BY_BOT,
+                    'confidence' => 0.84,
+                    'ticket_id' => null,
+                    'offset_minutes' => 5600,
+                    'turns' => [
+                        [
+                            'user' => 'Mata kuliah yang saya ambil di SIAT belum muncul dan butuh enrollment key kelas',
+                            'bot' => 'Pastikan filter My courses diatur ke All/In progress, lalu masukkan Enrollment key yang diberikan oleh dosen pengampu mata kuliah tersebut.',
+                            'faq_slug' => 'tidak-terdaftar-mata-kuliah-sinkronisasi-kelas',
+                            'confidence' => 0.84,
+                            'handover' => false,
+                            'helpful' => true,
+                            'source' => 'faq_verified_gemini_hybrid',
+                        ],
+                    ],
+                ],
+                [
+                    'user' => $nazwa,
+                    'page' => '/mod/quiz/view.php?id=512',
+                    'course' => 'TI-2108 Basis Data Lanjut (Kelas B)',
+                    'status' => ChatbotSession::STATUS_CLOSED,
+                    'confidence' => 0.44,
+                    'ticket_id' => null,
+                    'offset_minutes' => 7050,
+                    'turns' => [
+                        [
+                            'user' => 'Kenapa halaman kuis lambat dibuka dan error 504 saat jam sibuk kuliah?',
+                            'bot' => 'Akses halaman kuis yang lambat atau galat 504 pada jam sibuk biasanya disebabkan lonjakan trafik atau cache peramban. Silakan muat ulang halaman atau hubungi petugas jika berlanjut.',
+                            'faq_slug' => null,
+                            'confidence' => 0.44,
+                            'handover' => true,
+                            'helpful' => false,
+                            'source' => 'gemini_open_assistant',
+                        ],
+                        [
+                            'user' => 'Upload tugas juga gagal submit terus sejak pagi karena batas ukuran file',
+                            'bot' => 'Silakan periksa ukuran berkas maksimal di halaman pengumpulan tugas, kompres file PDF, lalu tekan Submit assignment.',
+                            'faq_slug' => 'cara-mengatasi-gagal-unggah-tugas',
+                            'confidence' => 0.86,
+                            'handover' => false,
+                            'helpful' => true,
+                            'source' => 'faq_verified_gemini_hybrid',
+                        ],
+                    ],
+                ],
+                [
+                    'user' => $dosen,
+                    'page' => '/grade/report/grader/index.php?id=441',
+                    'course' => 'IF-4021 Implementasi dan Pengujian Perangkat Lunak (Kelas A)',
+                    'status' => ChatbotSession::STATUS_RESOLVED_BY_BOT,
+                    'confidence' => 0.82,
+                    'ticket_id' => null,
+                    'offset_minutes' => 1440,
+                    'turns' => [
+                        [
+                            'user' => 'Bagaimana mengatur visibilitas nilai gradebook dan feedback tugas agar tampil ke mahasiswa?',
+                            'bot' => 'Buka tab Grades pada mata kuliah, lalu pastikan status item nilai tidak dalam mode Hidden pada Gradebook setup agar mahasiswa dapat melihat nilai dan feedback.',
+                            'faq_slug' => 'nilai-atau-feedback-dosen-tidak-tampil',
+                            'confidence' => 0.82,
+                            'handover' => false,
+                            'helpful' => true,
+                            'source' => 'faq_verified_gemini_hybrid',
+                        ],
+                    ],
+                ],
+            ];
+
+            foreach ($sampleConversations as $conv) {
+                $baseTime = Carbon::now()->subMinutes($conv['offset_minutes']);
+                $session = ChatbotSession::query()->create([
+                    'session_uuid' => (string) Str::uuid(),
+                    'user_id' => $conv['user']->id,
+                    'spada_page_context' => $conv['page'],
+                    'spada_course_name' => $conv['course'],
+                    'locale' => 'id',
+                    'status' => $conv['status'],
+                    'last_confidence_score' => $conv['confidence'],
+                    'escalated_ticket_id' => $conv['ticket_id'],
+                    'handed_over_at' => $conv['ticket_id'] ? $baseTime->copy()->addMinutes(2) : null,
+                    'created_at' => $baseTime,
+                    'updated_at' => $baseTime->copy()->addMinutes(count($conv['turns'])),
+                ]);
+
+                foreach ($conv['turns'] as $turnIdx => $turn) {
+                    $msgTime = $baseTime->copy()->addSeconds(($turnIdx * 20) + 5);
+                    $faq = $turn['faq_slug'] ? ($faqMap[$turn['faq_slug']] ?? null) : null;
+
+                    ChatbotMessage::query()->create([
+                        'chatbot_session_id' => $session->id,
+                        'sender_type' => 'user',
+                        'message_encrypted' => $turn['user'],
+                        'metadata' => ['locale' => 'id'],
+                        'created_at' => $msgTime,
+                        'updated_at' => $msgTime,
+                    ]);
+
+                    ChatbotMessage::query()->create([
+                        'chatbot_session_id' => $session->id,
+                        'sender_type' => 'bot',
+                        'message_encrypted' => $turn['bot'],
+                        'matched_faq_id' => $faq?->id,
+                        'confidence_score' => $turn['confidence'],
+                        'suggest_handover' => $turn['handover'],
+                        'is_helpful' => $turn['helpful'],
+                        'metadata' => [
+                            'source' => $turn['source'],
+                            'steps' => $faq?->steps_id ?? [],
+                            'matched_faq_slug' => $faq?->slug,
+                        ],
+                        'created_at' => $msgTime->copy()->addSeconds(3),
+                        'updated_at' => $msgTime->copy()->addSeconds(3),
+                    ]);
+                }
+            }
         }
     }
 }
